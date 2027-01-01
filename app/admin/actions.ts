@@ -7,6 +7,9 @@ import { escapeHtml, notifyTelegram } from '@/lib/telegram'
 import { safePath } from '@/lib/safe-path'
 import { requireAdmin } from '@/lib/session'
 
+/** Мастер видит это в кабинете, администратор — если работа вернётся в очередь. */
+const REJECTED = 'Отклонил администратор. После исправления посмотрит ещё раз.'
+
 const NOT_SAVED = 'Не сохранилось. Обновите страницу и попробуйте ещё раз.'
 
 /**
@@ -194,6 +197,11 @@ export async function decideProducts(ids: number[], status: string): Promise<{ e
       // она опять будет непроверенной, поэтому метку ставим только
       // вместе с допуском в каталог.
       moderated: status === 'active',
+      // Чьё это решение: отклонённое человеком автопроверка сама не пропустит
+      moderated_by: status === 'pending' ? null : 'admin',
+      moderated_at: status === 'pending' ? null : new Date().toISOString(),
+      moderation_verdict: status === 'pending' ? null : status === 'active' ? 'approve' : 'reject',
+      moderation_reason: status === 'hidden' ? REJECTED : null,
       updated_at: new Date().toISOString(),
     })
     .in('id', clean)
