@@ -182,6 +182,9 @@ export const IconUsers = (p: Props) => (
 export const IconHeart = (p: Props) => (
   <Base {...p}><path d="M12 20s-7.5-4.7-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3C19.5 15.3 12 20 12 20Z" /></Base>
 )
+export const IconStar = (p: Props) => (
+  <Base {...p}><path d="m12 4 2.500 5.100 5.600.8-4 3.900.9 5.600-5-2.600-5 2.600.9-5.600-4-3.900 5.600-.8L12 4Z" /></Base>
+)
 export const IconFilter = (p: Props) => (
   <Base {...p}><path d="M4 7h9M18 7h2M4 17h3M12 17h8" /><circle cx="15.5" cy="7" r="2.3" /><circle cx="9.5" cy="17" r="2.3" /></Base>
 )

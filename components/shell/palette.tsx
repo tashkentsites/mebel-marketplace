@@ -7,7 +7,7 @@ import { useLanguage } from '@/components/language-switcher'
 import { useDict } from '@/components/locale-provider'
 import {
   IconArrow, IconChart, IconCheck, IconDoc, IconGear, IconGlobe, IconHeart, IconHome, IconMoon, IconNews, IconOrders,
-  IconPhotos, IconPlus, IconRequests, IconRocket, IconSearch, IconStore, IconUser, IconUsers,
+  IconPhotos, IconPlus, IconRequests, IconRocket, IconSearch, IconStar, IconStore, IconUser, IconUsers,
 } from '@/components/ui-icons'
 import { formatPhone } from '@/lib/constants'
 import { districtIn, priceIn } from '@/lib/i18n'
@@ -79,14 +79,14 @@ function PaletteBody({ role, close }: { role: Role; close: () => void }) {
     if (query.length < 2) return
     let alive = true
     const timer = setTimeout(async () => {
-      const data = await quickSearch(query)
+      const data = await quickSearch(query, role === 'admin')
       if (alive) setFound({ q: query, data })
     }, 260)
     return () => {
       alive = false
       clearTimeout(timer)
     }
-  }, [query])
+  }, [query, role])
 
   const waiting = query.length >= 2 && found?.q !== query
 
@@ -103,6 +103,9 @@ function PaletteBody({ role, close }: { role: Role; close: () => void }) {
             page('/admin', dict.nav.summary, <IconChart />),
             page('/admin/approvals', dict.nav.approvals, <IconCheck />),
             page('/admin/support', dict.nav.support, <IconRequests />),
+            page('/admin/companies', 'Все мастерские', <IconStore />),
+            page('/admin/works', 'Все работы', <IconPhotos />),
+            page('/admin/reviews', 'Отзывы', <IconStar />),
             page('/admin/users', 'Аккаунты', <IconUsers />),
             page('/admin/news', dict.news.title, <IconNews />),
           ]
@@ -164,7 +167,7 @@ function PaletteBody({ role, close }: { role: Role; close: () => void }) {
       ...(data?.clients ?? []).map((c) => ({ id: `c${c.id}`, group: t.clients, label: c.name, note: formatPhone(c.phone), icon: <IconUser />, run: go(`/dashboard/clients?q=${encodeURIComponent(c.name)}`) })),
       ...named,
       ...(data?.products ?? []).map((p) => ({ id: `p${p.id}`, group: t.products, label: p.title, note: priceIn(dict, p.price, p.price_from, p.price_unit), image: p.image, icon: <IconPhotos />, run: go(`/product/${p.id}`) })),
-      ...(data?.companies ?? []).map((c) => ({ id: `m${c.id}`, group: t.masters, label: c.name, note: districtIn(dict, c.district), icon: <IconStore />, run: go(`/company/${c.slug ?? c.id}`) })),
+      ...(data?.companies ?? []).map((c) => ({ id: `m${c.id}`, group: t.masters, label: c.name, note: districtIn(dict, c.district), icon: <IconStore />, run: go(role === 'admin' ? `/admin/company/${c.id}` : `/company/${c.slug ?? c.id}`) })),
       { id: 'catalog', group: t.inCatalog, label: query, icon: <IconSearch />, run: go(`/catalog?q=${encodeURIComponent(query)}`) },
     ]
   }, [query, found, role, dict, t, code, choose, close, router])
