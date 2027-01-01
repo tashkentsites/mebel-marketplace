@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { signOut } from '@/app/auth/actions'
 import { Logo } from '@/components/logo'
 import {
-  IconChart, IconCheck, IconExit, IconHome, IconNews, IconOrders, IconPhotos, IconRequests, IconRocket,
+  IconChart, IconCheck, IconExit, IconHome, IconNews, IconOrders, IconPhotos, IconRequests, IconRocket, IconStar,
   IconStore, IconUser, IconUsers,
 } from '@/components/ui-icons'
 import { isWorkspace, type Counts, type Role } from '@/lib/workspace'
@@ -24,6 +24,9 @@ const ADMIN: Item[] = [
   { href: '/admin', label: 'Сводка', icon: <IconChart />, exact: true },
   { href: '/admin/approvals', label: 'Проверка', icon: <IconCheck />, count: 'pending' },
   { href: '/admin/support', label: 'Поддержка', icon: <IconRequests />, count: 'openTickets' },
+  { href: '/admin/companies', label: 'Мастерские', icon: <IconStore /> },
+  { href: '/admin/works', label: 'Работы', icon: <IconPhotos /> },
+  { href: '/admin/reviews', label: 'Отзывы', icon: <IconStar /> },
   { href: '/admin/users', label: 'Аккаунты', icon: <IconUsers /> },
   { href: '/admin/news', label: 'Новости', icon: <IconNews /> },
 ]
@@ -65,7 +68,8 @@ export function WorkspaceFrame({ role, counts, children }: { role: Role; counts:
   const items = admin ? ADMIN : MASTER
 
   const active = (item: Item) => {
-    if (item.exact) return pathname === item.href || (item.href === '/admin' && pathname.startsWith('/admin/company'))
+    if (item.exact) return pathname === item.href
+    if (item.href === '/admin/companies' && pathname.startsWith('/admin/company/')) return true
     return pathname === item.href || pathname.startsWith(`${item.href}/`)
   }
 
@@ -73,7 +77,7 @@ export function WorkspaceFrame({ role, counts, children }: { role: Role; counts:
     <div className={work ? 'mx-auto flex w-full max-w-[100rem] flex-1 gap-6 px-4 pb-32 sm:px-6 lg:pb-10 lg:pl-4' : 'flex flex-1 flex-col'}>
       {work && (
         <aside className="hidden w-60 shrink-0 lg:block">
-          <div className="glass workspace-rail sticky top-4 flex h-[calc(100dvh-2rem)] flex-col gap-1 p-3">
+          <div className="glass workspace-rail sticky top-4 flex h-[calc(100dvh-2rem)] flex-col gap-1 overflow-y-auto p-3">
             <Link href="/" prefetch={false} aria-label="На сайт" className="press hover:scale-105 mb-3 flex h-12 items-center rounded-full px-4">
               <Logo className="h-7" />
             </Link>
@@ -83,7 +87,7 @@ export function WorkspaceFrame({ role, counts, children }: { role: Role; counts:
                 <RailLink key={item.href} item={item} active={active(item)} count={item.count && counts[item.count]} />
               ))}
             </nav>
-            <nav aria-label="Ещё" className="mt-auto flex flex-col gap-1">
+            <nav aria-label="Ещё" className="mt-auto flex flex-col gap-1 pt-3">
               {role === 'admin' && (
                 <RailLink
                   active={false}

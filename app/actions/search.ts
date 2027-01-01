@@ -15,8 +15,9 @@ const NOTHING: Found = { products: [], companies: [], orders: [], clients: [] }
 /**
  * Быстрый поиск (Ctrl+K). Мебель и мастера видны всем, заказы и клиенты —
  * только их мастеру: кроме фильтра по мастерской, чужое не отдаст и база.
+ * all — искать и среди мастерских не из каталога: чужие скрытые база отдаст только администратору.
  */
-export async function quickSearch(raw: string): Promise<Found> {
+export async function quickSearch(raw: string, all = false): Promise<Found> {
   // В шаблоне ilike свои знаки: % и _ значат «что угодно», запятая и скобки ломают or()
   const q = String(raw ?? '').replace(/[%_,()*\\"]/g, ' ').trim().slice(0, 60)
   if (q.length < 2) return NOTHING
@@ -57,9 +58,12 @@ export async function quickSearch(raw: string): Promise<Found> {
       }
     }
 
+    let shops = supabase.from('companies').select('id, slug, name, district').ilike('name', `%${q}%`)
+    if (!all) shops = shops.eq('status', 'active')
+
     const [works, companies, mine] = await Promise.all([
       words.length ? products.order('created_at', { ascending: false }).limit(5) : Promise.resolve({ data: [] }),
-      supabase.from('companies').select('id, slug, name, district').eq('status', 'active').ilike('name', `%${q}%`).limit(4),
+      shops.limit(4),
       own(),
     ])
 

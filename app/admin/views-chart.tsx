@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 type Day = { day: string; views: number }
+export type Metric = { id: string; tab: string; title: string; empty: string; days: Day[] }
 
 const name = (day: string, weekday: 'short' | 'long' = 'short') =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('ru-RU', { weekday, day: 'numeric', month: 'long', timeZone: 'UTC' })
@@ -13,23 +14,34 @@ function roundUp(value: number) {
   return [1, 2, 4, 5, 10].map((k) => k * step).find((v) => v >= value) ?? value
 }
 
-/** Посещения за две недели. Наведите или нажмите на день, сверху встанет его число. */
-export function ViewsChart({ days }: { days: Day[] }) {
+/** Две недели по дням. Наведите или нажмите на день, сверху встанет его число. Показатель один за раз: у них разный масштаб. */
+export function ViewsChart({ metrics }: { metrics: Metric[] }) {
+  const [id, setId] = useState(metrics[0].id)
   const [picked, setPicked] = useState<number | null>(null)
+  const { days, title, empty } = metrics.find((m) => m.id === id) ?? metrics[0]
   const total = days.reduce((sum, d) => sum + d.views, 0)
   const top = roundUp(Math.max(2, ...days.map((d) => d.views)))
   const chosen = picked === null ? null : days[picked]
 
   return (
     <section className="surface p-5 sm:p-6">
-      <h2 className="text-text-muted">Открывали страницы мастеров и работ</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-text-muted">{title}</h2>
+        {metrics.length > 1 && (
+          <div className="segmented">
+            {metrics.map((m) => (
+              <button key={m.id} type="button" aria-pressed={m.id === id} onClick={() => { setId(m.id); setPicked(null) }}>{m.tab}</button>
+            ))}
+          </div>
+        )}
+      </div>
       <p aria-live="polite" className="mt-1 flex flex-wrap items-baseline gap-x-3">
         <span className="display num text-5xl text-text">{(chosen?.views ?? total).toLocaleString('ru-RU')}</span>
         <span className="text-text-muted">{chosen ? name(chosen.day, 'long') : 'за две недели'}</span>
       </p>
 
       {total === 0 ? (
-        <p className="mt-6 text-text-muted">Пока никто не заходил. Столбики появятся с первым посетителем.</p>
+        <p className="mt-6 text-text-muted">{empty}</p>
       ) : (
         <>
           <div className="mt-6 grid grid-cols-[auto_1fr] gap-x-3">

@@ -172,7 +172,7 @@ const SETS: Record<'guest' | 'buyer' | 'seller' | 'admin', Tab[]> = {
     PROFILE,
   ],
   admin: [
-    { href: '/admin', key: 'summary', icon: IconPanel, match: (p) => p === '/admin' || p.startsWith('/admin/company') || p.startsWith('/admin/users') || p.startsWith('/admin/news') },
+    { href: '/admin', key: 'summary', icon: IconPanel, match: (p) => /^\/admin(?!\/(?:approvals|support))(?:\/|$)/.test(p) },
     { href: '/admin/approvals', key: 'approvals', icon: IconCheck, match: (p) => p.startsWith('/admin/approvals') },
     // «Аккаунты» остались вкладкой в самой панели: туда заходят редко, а люди ждут ответа каждый день
     { href: '/admin/support', key: 'support', icon: IconChat, match: (p) => p.startsWith('/admin/support') },

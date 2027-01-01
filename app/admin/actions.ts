@@ -85,9 +85,7 @@ export async function decideCompany(id: number, status: string, reason = ''): Pr
     }
   }
 
-  revalidatePath('/admin')
-  revalidatePath('/admin/approvals')
-  revalidatePath(`/admin/company/${id}`)
+  revalidatePath('/admin', 'layout')
   revalidatePath('/catalog')
   revalidatePath('/companies')
   // Кабинет мастера: чтобы он увидел новое состояние сразу, без обновления
@@ -202,9 +200,30 @@ export async function decideProducts(ids: number[], status: string): Promise<{ e
     .select('id')
   if (error || saved?.length !== clean.length) return { error: NOT_SAVED }
 
-  revalidatePath('/admin/approvals')
+  revalidatePath('/admin', 'layout')
   revalidatePath('/catalog')
+  revalidatePath('/company/[slug]', 'page')
+  revalidatePath('/product/[id]', 'page')
   revalidatePath('/dashboard/products')
+  return {}
+}
+
+/** Скрыть отзыв или вернуть. Среднюю оценку мастерской база пересчитает сама. */
+export async function setReviewHidden(id: number, hidden: boolean): Promise<{ error?: string }> {
+  const { supabase } = await requireAdmin()
+  if (!Number.isSafeInteger(id) || id < 1) return { error: NOT_SAVED }
+
+  const { data: saved, error } = await supabase
+    .from('reviews')
+    .update({ status: hidden ? 'hidden' : 'visible' })
+    .eq('id', id)
+    .select('id')
+  if (error || !saved?.length) return { error: NOT_SAVED }
+
+  revalidatePath('/admin', 'layout')
+  revalidatePath('/companies')
+  revalidatePath('/company/[slug]', 'page')
+  revalidatePath('/product/[id]', 'page')
   return {}
 }
 

@@ -48,8 +48,9 @@ export function Header({ dict, role, theme, counts }: { dict: Dict; role: Role; 
               <Link href="/profile" prefetch={false} aria-label={dict.nav.profile} className="btn btn-quiet btn-icon max-lg:hidden!">
                 <IconUser />
               </Link>
+              {/* На телефоне «Управление» уже есть в нижнем меню, а в шапку длинное слово не влезает */}
               {work && (
-                <Link href={work.href} prefetch={false} className="btn btn-primary ml-1 px-5!">
+                <Link href={work.href} prefetch={false} className={`btn btn-primary ml-1 px-5! ${role === 'admin' ? 'max-sm:hidden!' : ''}`}>
                   {work.label}
                   {work.count > 0 && <span className="count bg-white! text-[#21409a]! max-sm:hidden">{work.count}</span>}
                 </Link>
