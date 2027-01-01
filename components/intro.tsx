@@ -9,8 +9,8 @@ const LETTERS = [
 
 /**
  * Интро при запуске. Кресло рисуется одной линией, подпрыгивает, садится на
- * место и обивается тканью. Рядом встают буквы MEBEL. Всё это нарисовано на
- * дверях шкафа-купе: двери разъезжаются, и за ними уже готовая страница.
+ * место и обивается тканью. Под ним встают буквы MEBEL, и всё быстро исчезает:
+ * под интро уже готовая страница.
  *
  * Это не пауза. Страница в это время грузится: готова — открываем, не готова —
  * ждём, но не дольше 2,4 секунды. Коснулись экрана — открываем сразу.
@@ -32,37 +32,27 @@ s.setItem('intro','1');
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 d.setAttribute('data-intro','play');
 var t=performance.now(),done=0;
-function open(){if(done)return;done=1;d.setAttribute('data-intro','open');setTimeout(function(){d.removeAttribute('data-intro')},850)}
-function ready(){setTimeout(open,Math.max(0,1650-(performance.now()-t)))}
+function open(){if(done)return;done=1;d.setAttribute('data-intro','open');setTimeout(function(){d.removeAttribute('data-intro')},220)}
+function ready(){setTimeout(open,Math.max(0,1600-(performance.now()-t)))}
 if(document.readyState==='complete')ready();else addEventListener('load',ready);
 setTimeout(open,2400);
 document.querySelector('.intro').addEventListener('pointerdown',open);
 }catch(e){document.documentElement.removeAttribute('data-intro')}})()`
 
-/** Рисунок целиком есть на каждой двери, видна только её половина */
-function Scene() {
-  return (
-    <div className="intro-scene">
-      <svg className="intro-chair" viewBox="0 4 100 92" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-        <path className="intro-cloth" d="M27 60V28A14 14 0 0 1 41 14H59A14 14 0 0 1 73 28V50A9 9 0 1 1 84 58.5V74H16V58.5A9 9 0 1 1 27 50Z" />
-        <path className="intro-line" pathLength={1} d="M27 50V28A14 14 0 0 1 41 14H59A14 14 0 0 1 73 28V50" />
-        <path className="intro-line" pathLength={1} d="M27 50A9 9 0 1 0 16 58.5V74H84V58.5A9 9 0 1 0 73 50V60H27V50" />
-        <path className="intro-line" pathLength={1} d="M25 74 20 90" />
-        <path className="intro-line" pathLength={1} d="M75 74 80 90" />
-      </svg>
-      <svg className="intro-word" viewBox="0 -54 264 56">
-        {LETTERS.map((d, i) => <path key={i} d={d} />)}
-      </svg>
-    </div>
-  )
-}
-
 export function Intro() {
   return (
     <>
       <div className="intro" aria-hidden>
-        <div className="intro-door"><Scene /></div>
-        <div className="intro-door"><Scene /></div>
+        <svg className="intro-chair" viewBox="0 4 100 92" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+          <path className="intro-cloth" d="M27 60V28A14 14 0 0 1 41 14H59A14 14 0 0 1 73 28V50A9 9 0 1 1 84 58.5V74H16V58.5A9 9 0 1 1 27 50Z" />
+          <path className="intro-line" pathLength={1} d="M27 50V28A14 14 0 0 1 41 14H59A14 14 0 0 1 73 28V50" />
+          <path className="intro-line" pathLength={1} d="M27 50A9 9 0 1 0 16 58.5V74H84V58.5A9 9 0 1 0 73 50V60H27V50" />
+          <path className="intro-line" pathLength={1} d="M25 74 20 90" />
+          <path className="intro-line" pathLength={1} d="M75 74 80 90" />
+        </svg>
+        <svg className="intro-word" viewBox="0 -54 264 56">
+          {LETTERS.map((d, i) => <path key={i} d={d} />)}
+        </svg>
       </div>
       <script dangerouslySetInnerHTML={{ __html: START }} />
     </>

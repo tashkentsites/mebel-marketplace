@@ -21,7 +21,7 @@ const page = (body) => `<style>*{margin:0;box-sizing:border-box}html,body{height
 /** scale: какую часть квадрата занимает кресло; round: скругление фона */
 const icon = (scale, round, line = 5) => page(`<div style="height:100%;border-radius:${round};background:#eaf0fb;display:grid;place-items:center">
   <div style="width:${scale}%">${mark(line)}</div></div>`)
-// Ровный цвет дверей из интро: айфон показывает эту картинку, и рисунок начинается прямо на ней
+// Ровный цвет интро: айфон показывает эту картинку, и рисунок начинается прямо на ней
 const splash = page('<div style="height:100%;background:#21409a"></div>')
 const og = page(`<div style="height:100%;background:${BLUE};color:#fff;position:relative">
   <div style="position:absolute;left:72px;top:225px;width:470px">${word}</div>
