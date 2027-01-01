@@ -19,27 +19,27 @@ export default async function NewsPage() {
   const items = (data ?? []) as News[]
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 pb-12">
-      <h1 className="display text-3xl text-text">{dict.news.title}</h1>
-      <p className="mt-2 text-text-muted">{dict.news.lead}</p>
+    <div className="page max-w-3xl! py-8 sm:py-14">
+      <h1 className="display text-5xl text-text sm:text-6xl">{dict.news.title}</h1>
+      <p className="mt-4 text-lg text-text-muted">{dict.news.lead}</p>
 
       {items.length === 0 ? (
-        <p className="mt-8 border-t border-line pt-8 text-text-muted">{dict.news.empty}</p>
+        <p className="surface mt-8 px-6 py-10 text-text-muted">{dict.news.empty}</p>
       ) : (
-        <div className="mt-8">
+        <div className="surface rows mt-8">
           {items.map((item) => {
             const { title, body } = newsIn(dict.code === 'uz' ? 'uz' : 'ru', item)
             return (
-              <article key={item.id} id={`n${item.id}`} className="border-t border-line py-7">
-                <div className="flex flex-wrap items-center gap-x-3 text-sm text-text-muted">
+              <article key={item.id} id={`n${item.id}`} className="p-6 sm:p-8">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-text-muted">
                   <time dateTime={item.created_at}>
                     {new Date(item.created_at).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })}
                   </time>
-                  {item.audience === 'sellers' && <span>{dict.news.forMasters}</span>}
+                  {item.audience === 'sellers' && <span className="badge badge-accent">{dict.news.forMasters}</span>}
                 </div>
-                <h2 className="display mt-1.5 text-xl text-text">{title}</h2>
+                <h2 className="display mt-2 text-3xl text-text">{title}</h2>
                 {/* Текст как набрал администратор: абзацы сохраняем, разметку не исполняем */}
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-text [overflow-wrap:anywhere]">{body}</p>
+                <p className="mt-3 whitespace-pre-line text-text [overflow-wrap:anywhere]">{body}</p>
               </article>
             )
           })}

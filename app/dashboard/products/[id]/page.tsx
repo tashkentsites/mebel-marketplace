@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
+import { ScreenTitle } from '@/components/ui/states'
 import { getSellerContext } from '@/lib/session'
 import type { Category, Product, ProductImage } from '@/lib/types'
 import { ProductForm } from '../product-form'
@@ -35,7 +36,7 @@ export default async function EditProductPage({
 
   return (
     <div>
-      <h2 className="display mb-7 text-xl">Изменить мебель</h2>
+      <ScreenTitle title="Изменить мебель" />
       <ProductForm
         product={product}
         images={product.product_images}

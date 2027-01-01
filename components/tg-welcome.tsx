@@ -21,19 +21,19 @@ export function TgWelcome({
   if (state === 'no-company') {
     return (
       <div className="px-4 py-10 text-center">
-        <div className="display text-xl text-text">Почти всё</div>
+        <div className="display text-3xl text-text">Почти всё</div>
         <p className="mx-auto mt-3 max-w-xs leading-relaxed text-text-muted">
           Осталось завести мастерскую: название, телефон, чем занимаетесь.
-          Это делается на сайте — там есть загрузка фото и выбор района.
+          Это делается на сайте, там есть загрузка фото и выбор района.
         </p>
         <TgOpenOutside
           path="/profile/company"
-          className="press mt-6 block rounded-xl bg-accent px-6 py-3.5 font-semibold text-white"
+          className="btn btn-primary btn-lg mt-6 w-full"
         >
           Заполнить на сайте
         </TgOpenOutside>
-        <p className="mt-3 text-xs text-text-muted">
-          Откроется браузером. Закончите — возвращайтесь сюда за цифрами
+        <p className="hint mt-3">
+          Откроется браузером. Закончите, и возвращайтесь сюда за цифрами.
         </p>
       </div>
     )
@@ -43,19 +43,17 @@ export function TgWelcome({
     <div className="px-4 py-7">
       <div className="text-center">
         <Logo className="mx-auto h-8" />
-        <div className="eyebrow mt-2">Кабинет мастера</div>
-        <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-text-muted">
-          Заявки, клиенты и цифры — не выходя из Telegram
+        <h1 className="display mt-5 text-3xl text-text">Кабинет мастера</h1>
+        <p className="mx-auto mt-2 max-w-xs text-text-muted">
+          Заявки, клиенты и цифры, не выходя из Telegram
         </p>
       </div>
 
       {error === 'no-account' && (
-        <div className="mt-6 rounded-2xl border border-[#b91c1c]/40 bg-[#b91c1c]/10 px-4 py-4 text-sm leading-relaxed text-status-error">
+        <div className="note note-error mt-6">
           <b>Этой почты у нас ещё нет.</b>
           <br />
-          Здесь только вход — зарегистрироваться можно на сайте, там мастер
-          заводит мастерскую с фото и районом. Или войдите другим аккаунтом
-          Google: при нажатии он теперь спрашивает, каким именно.
+          Зарегистрироваться можно на сайте. Или войдите другим аккаунтом Google.
         </div>
       )}
 

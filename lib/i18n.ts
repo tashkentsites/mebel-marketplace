@@ -27,7 +27,7 @@ export function getDict(locale: Locale): Dict {
  */
 const CLIENT_SECTIONS = [
   'code', 'common', 'nav', 'news', 'gallery', 'request', 'auth', 'welcome',
-  'install', 'districts', 'workTypes', 'productTypes', 'categories', 'reviews',
+  'install', 'theme', 'palette', 'districts', 'workTypes', 'productTypes', 'categories', 'reviews',
 ] as const
 
 export type ClientDict = Pick<Dict, (typeof CLIENT_SECTIONS)[number]>
@@ -52,4 +52,13 @@ export function priceIn(dict: ClientDict, price: number | null, priceFrom = fals
 export function districtIn(dict: ClientDict, district: string | null): string {
   if (!district) return ''
   return (dict.districts as Record<string, string>)[district] ?? district
+}
+
+/** «1 работа, 3 работы, 12 работ» — слово по числу. В узбекском форма одна. */
+export function plural(n: number, [one, few, many]: readonly string[]): string {
+  const ten = n % 10
+  const hundred = n % 100
+  if (ten === 1 && hundred !== 11) return one
+  if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) return few
+  return many
 }

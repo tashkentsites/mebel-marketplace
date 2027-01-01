@@ -22,14 +22,14 @@ export const BOARD_STATUSES: OrderStatus[] = [
   'done',
 ]
 
-/** Цвет метки этапа. Заявка кричит золотом, отказ — тихий серый. */
+/** Метка этапа. Синяя только у новой: по ней видно, кому ещё не звонили. */
 export const STATUS_STYLES: Record<OrderStatus, string> = {
-  new: 'bg-accent text-white',
-  contacted: 'bg-accent-soft text-accent',
-  measurement: 'bg-sand text-text',
-  in_progress: 'bg-sand text-text',
-  done: 'bg-status-done/15 text-status-done',
-  cancelled: 'bg-cream text-text-muted',
+  new: 'badge-solid',
+  contacted: 'badge-accent',
+  measurement: 'badge-process',
+  in_progress: 'badge-process',
+  done: 'badge-done',
+  cancelled: '',
 }
 
 export const ORDER_SOURCES = {

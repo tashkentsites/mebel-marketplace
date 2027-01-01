@@ -1,0 +1,462 @@
+/* Радиус капли внутри кнопки. Объявлен длиной, чтобы браузер мог его плавно менять */
+@property --drop { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+@layer components {
+  /* -------------------------------- Кнопки --------------------------------
+     Кнопка Mebel — ручка от шкафа: ровный цвет и толстый нижний край.
+     Нажали — она утапливается на свою толщину. Навели — капля с главной
+     страницы разливается внутри от того места, где курсор (button-drop.tsx).
+     Значок живёт в своём кружке. Бликов, градиентов и свечения нет нарочно.
+
+     Вид: primary, glass, quiet, danger, light. Размер: sm, обычная, lg.
+     Занята: aria-busy. Новый вид задаёт только переменные --b-*. */
+  .btn {
+    --btn-h: 2.75rem;
+    --btn-pad: 1.375rem;
+    --b-bg: transparent;      /* заливка */
+    --b-ink: var(--text);     /* надпись */
+    --b-lip: transparent;     /* нижний край */
+    --b-drop: transparent;    /* капля */
+    --b-drop-ink: var(--b-ink);
+    --b-knob: var(--accent-soft);
+    --b-knob-ink: var(--link);
+    --b-knob-on: var(--paper); /* кружок, когда под ним капля */
+    --b-depth: 3px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--btn-h);
+    padding: 0.25rem var(--btn-pad);
+    border-radius: 999px;
+    background: radial-gradient(circle at var(--drop-x, 50%) var(--drop-y, 100%), var(--b-drop) calc(var(--drop) - 1px), transparent var(--drop)) var(--b-bg);
+    color: var(--b-ink);
+    box-shadow: 0 var(--b-depth) 0 var(--b-lip);
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: translate 0.32s var(--ease-spring), box-shadow 0.32s var(--ease-spring), --drop 0.5s var(--ease-ios), color 0.22s, opacity var(--fast);
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled, [aria-busy="true"]) { --drop: var(--drop-r, 24rem); --b-knob: var(--b-knob-on); color: var(--b-drop-ink); }
+  }
+  .btn[data-tap]:not(:disabled, [aria-busy="true"]) { --drop: var(--drop-r, 24rem); --b-knob: var(--b-knob-on); color: var(--b-drop-ink); }
+  .btn:is(:active, [data-tap="down"]):not(:disabled) { --drop: var(--drop-r, 24rem); translate: 0 var(--b-depth); box-shadow: 0 0 0 var(--b-lip); color: var(--b-drop-ink); transition-duration: 0.07s, 0.07s, 0.3s, 0.1s; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+  .btn svg { flex: none; }
+
+  /* Значок рядом со словом сидит в кружке у края кнопки */
+  .btn:not(.btn-icon, .btn-quiet) > svg:first-child:not(.plain) {
+    width: calc(var(--btn-h) - 0.875rem) !important; /* у значков есть свой size-5 */
+    height: calc(var(--btn-h) - 0.875rem) !important;
+    margin-left: calc(0.4375rem - var(--btn-pad));
+    padding: calc(var(--btn-h) * 0.11);
+    border-radius: 50%;
+    background: var(--b-knob);
+    color: var(--b-knob-ink);
+    transition: background-color 0.22s, rotate 0.5s var(--ease-spring);
+  }
+  @media (hover: hover) { .btn:not(.btn-icon, .btn-quiet):hover > svg:first-child:not(.plain) { rotate: -10deg; } }
+
+  .btn-sm { --btn-h: 2.25rem; --btn-pad: 1.0625rem; --b-depth: 2px; font-size: 1.0625rem; }
+  .btn-lg { --btn-h: 3.5rem; --btn-pad: 2rem; --b-depth: 4px; font-size: 1.375rem; }
+  .btn-icon { width: var(--btn-h); padding: 0; flex: none; }
+  /* Пальцу нужно не меньше 44 точек */
+  @media (pointer: coarse) { .btn-sm { --btn-h: 2.75rem; } }
+
+  .btn-primary {
+    --b-bg: var(--accent);
+    --b-ink: #fff;
+    --b-lip: var(--accent-lip);
+    --b-drop: var(--drop-tint);
+    --b-drop-ink: var(--drop-ink);
+    --b-knob: #fff;
+    --b-knob-on: #fff;
+    --b-knob-ink: #21409a;
+  }
+  .btn-glass {
+    --b-bg: var(--glass-strong);
+    --b-lip: var(--glass-lip);
+    --b-drop: var(--drop-tint-soft);
+    --b-drop-ink: var(--link);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: inset 0 0 0 1.5px var(--glass-lip), 0 var(--b-depth) 0 var(--b-lip);
+  }
+  .btn-glass:is(:active, [data-tap="down"]):not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--glass-lip), 0 0 0 var(--b-lip); }
+  .btn-quiet { --b-ink: var(--text-muted); --b-depth: 1px; --b-drop: color-mix(in srgb, var(--sand) 75%, transparent); --b-drop-ink: var(--text); }
+  .btn-danger {
+    --b-bg: color-mix(in srgb, var(--status-error) 14%, var(--paper));
+    --b-ink: var(--status-error);
+    --b-lip: color-mix(in srgb, var(--status-error) 38%, var(--paper));
+    --b-drop: #b3261e;
+    --b-knob: var(--paper);
+    --b-knob-ink: var(--status-error);
+    --b-drop-ink: #fff;
+  }
+  /* На синем и на фото: всегда светлая */
+  .btn-light { --b-bg: #fff; --b-knob: #d5e0ff; --b-knob-on: #fff; --b-knob-ink: #21409a; --b-ink: var(--drop-ink); --b-lip: #a9bcf0; --b-drop: var(--drop-tint); }
+
+  .btn[aria-busy="true"] { color: transparent; cursor: progress; opacity: 1; }
+  .btn[aria-busy="true"] > * { visibility: hidden; }
+  .btn[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    border: 2px solid var(--spin, var(--text));
+    border-right-color: transparent;
+    animation: spin 0.7s linear infinite;
+  }
+  .btn-primary[aria-busy="true"] { --spin: #fff; }
+
+  /* Та же капля во всём остальном, что нажимается: фишки, дорожки, пункты меню,
+     строки списков. Любому другому элементу её даёт класс drop. Капля — это
+     background-image, поэтому фон задаётся отдельно и не мешает ей. */
+  .drop, .chip, .segmented > *, .menu-item, .row-hover, a.row, button.row {
+    --b-drop: var(--drop-tint-soft);
+    background-image: radial-gradient(circle at var(--drop-x, 50%) var(--drop-y, 100%), var(--b-drop) calc(var(--drop) - 1px), transparent var(--drop));
+    transition: --drop 0.5s var(--ease-ios), color 0.22s, background-color var(--fast), box-shadow 0.32s var(--ease-spring), translate 0.32s var(--ease-spring), scale 0.32s var(--ease-spring), opacity var(--fast);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    :is(.drop, .chip, .segmented > *, .menu-item, .row-hover, a.row, button.row):hover:not(:disabled) { --drop: var(--drop-r, 60rem); }
+  }
+  :is(.drop, .chip, .segmented > *, .menu-item, .row-hover, a.row, button.row)[data-tap]:not(:disabled) { --drop: var(--drop-r, 60rem); }
+  :is(.drop, .segmented > *, .menu-item):is(:active, [data-tap="down"]):not(:disabled) { scale: 0.97; }
+  /* Строка широкая и часто с текстом второго цвета: капля в ней спокойнее */
+  .row-hover, a.row, button.row { --b-drop: color-mix(in srgb, var(--drop-tint-soft) 55%, transparent); }
+  /* На цветном фоне капля светлеет от цвета самой надписи */
+  .drop-ink { --b-drop: color-mix(in srgb, currentColor 20%, transparent); }
+
+  /* --------------------------------- Поля --------------------------------- */
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--line-dark);
+    border-radius: 16px;
+    background: var(--paper);
+    color: var(--text);
+    font-size: 1.0625rem; /* меньше 16 точек айфон приближает страницу сам */
+    line-height: 1.4;
+    outline: none;
+    transition: border-color var(--fast), box-shadow var(--fast);
+  }
+  .field::placeholder { color: var(--text-muted); opacity: 1; }
+  .field:hover:not(:disabled) { border-color: var(--text-muted); }
+  .field:focus, .field:focus-visible { border-color: var(--link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 24%, transparent); outline: none; }
+  .field:disabled { opacity: 0.55; cursor: not-allowed; }
+  .field[aria-invalid="true"], .field:user-invalid { border-color: var(--status-error); }
+  textarea.field { min-height: 5.5rem; resize: vertical; }
+  select.field {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8499' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 1.125rem;
+  }
+  .field-sm { min-height: 2.5rem; padding-block: 0.375rem; border-radius: 13px; font-size: 1rem; }
+  .field-round { border-radius: 999px; padding-inline: 1.25rem; }
+  .label { display: block; margin-bottom: 0.375rem; font-size: 0.9375rem; font-weight: 600; color: var(--text); }
+  .hint { display: block; margin-top: 0.375rem; font-size: 0.875rem; color: var(--text-muted); }
+
+  .check {
+    appearance: none;
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 1.5px solid var(--line-dark);
+    border-radius: 8px;
+    background: var(--paper) center / 0.875rem no-repeat;
+    cursor: pointer;
+    transition: background-color var(--fast), border-color var(--fast), scale var(--base) var(--ease-spring);
+  }
+  @media (hover: hover) { .check:hover { border-color: var(--link); scale: 1.08; } .switch:hover { box-shadow: inset 0 1px 3px rgb(8 16 56 / 0.25), 0 0 0 4px var(--accent-soft); } }
+  .check:is(:active, [data-tap="down"]) { scale: 0.88; }
+  .check:checked, .check:indeterminate { background-color: var(--accent); border-color: var(--accent); }
+  .check:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5L19.5 7'/%3E%3C/svg%3E"); }
+  .check:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E"); }
+
+  .switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 3.125rem;
+    height: 1.875rem;
+    border-radius: 999px;
+    background: var(--line-dark);
+    box-shadow: inset 0 1px 3px rgb(8 16 56 / 0.25);
+    cursor: pointer;
+    transition: background-color var(--base), box-shadow var(--base);
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(8 16 56 / 0.35);
+    transition: translate var(--base) var(--ease-spring), width var(--fast);
+  }
+  .switch:checked { background: var(--accent); }
+  .switch:checked::after { translate: 1.25rem 0; }
+  .switch:is(:active, [data-tap="down"])::after { width: 1.75rem; }
+  .switch:checked:active::after { translate: 1rem 0; }
+
+  /* ------------------------- Фишки, метки, дорожки ------------------------ */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 1rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 550;
+    line-height: 1.15;
+    color: var(--text);
+    background-color: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--glass-lip), 0 2px 0 var(--glass-lip);
+  }
+  @media (pointer: coarse) { .chip { min-height: 2.75rem; } }
+  @media (hover: hover) { .chip:hover { color: var(--link); } }
+  .chip:is(:active, [data-tap="down"]) { translate: 0 2px; box-shadow: inset 0 0 0 1px var(--glass-lip), 0 0 0 var(--glass-lip); }
+  .chip[aria-current], .chip[aria-pressed="true"], .chip[data-on], input:checked + .chip {
+    --b-drop: rgb(255 255 255 / 0.2);
+    color: #fff;
+    background-color: var(--accent);
+    box-shadow: inset 0 2px 0 var(--accent-lip); /* утоплена: выбрана */
+  }
+
+  /* Фишка вместо переключателя: сам input спрятан классом sr-only */
+  label:has(> input + .chip) { position: relative; cursor: pointer; }
+  input:focus-visible + .chip { outline: 2px solid var(--link); outline-offset: 3px; }
+
+  /* Полоса новости сверху: боковая колонка короче на её высоту, чтобы «Выйти» не уезжало вниз */
+  body:has(.news-strip) .workspace-rail { height: calc(100dvh - 6.25rem) !important; margin-top: 1rem; }
+
+  /* Переписка: чужое слева, своё справа */
+  .bubble {
+    width: fit-content;
+    max-width: 85%;
+    padding: 0.625rem 1rem;
+    border-radius: 1.25rem 1.25rem 1.25rem 0.375rem;
+    background: color-mix(in srgb, var(--sand) 60%, transparent);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .typing { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--text-muted); animation: typing 1.2s infinite ease-in-out; }
+  .typing:nth-child(2) { animation-delay: 0.15s; }
+  .typing:nth-child(3) { animation-delay: 0.3s; }
+  .bubble-accent { background: var(--accent-soft); }
+  .bubble-me {
+    margin-left: auto;
+    border-radius: 1.25rem 1.25rem 0.375rem 1.25rem;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex: none;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--sand) 65%, transparent);
+  }
+  .badge-accent { color: var(--link); background: var(--accent-soft); }
+  .badge-solid { color: #fff; background: var(--accent); }
+  .badge-done { color: var(--status-done); background: color-mix(in srgb, var(--status-done) 13%, transparent); }
+  .badge-process { color: var(--status-process); background: color-mix(in srgb, var(--status-process) 14%, transparent); }
+  .badge-error { color: var(--status-error); background: color-mix(in srgb, var(--status-error) 12%, transparent); }
+
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.3125rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    background: var(--accent);
+  }
+
+  .segmented { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--sand) 70%, transparent); box-shadow: inset 0 1px 2px rgb(20 28 51 / 0.1); }
+  .segmented > * {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4375rem;
+    min-height: 2.375rem;
+    padding: 0.125rem 1.125rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  @media (pointer: coarse) { .segmented > * { min-height: 2.625rem; } }
+  .segmented > :hover { color: var(--link); }
+  .segmented > :is([aria-pressed="true"], [aria-current], [aria-selected="true"]) {
+    color: var(--link);
+    background-color: var(--paper);
+    box-shadow: inset 0 1px 0 var(--glass-rim), 0 1px 2px rgb(20 28 51 / 0.12), 0 4px 10px -4px rgb(24 44 104 / 0.25);
+  }
+
+  [data-theme="dark"] .segmented > :is([aria-pressed="true"], [aria-current], [aria-selected="true"]) { background-color: #3a4660; }
+
+  /* Сообщение внутри страницы */
+  .note { padding: 0.75rem 1rem; border-radius: 16px; font-size: 1rem; line-height: 1.45; background: var(--accent-soft); color: var(--text); }
+  .note-error { background: color-mix(in srgb, var(--status-error) 11%, transparent); color: var(--status-error); }
+  .note-done { background: color-mix(in srgb, var(--status-done) 12%, transparent); color: var(--status-done); }
+  .note-process { background: color-mix(in srgb, var(--status-process) 13%, transparent); color: var(--status-process); }
+
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: 0.375rem;
+    border-radius: 7px;
+    font: 600 0.8125rem/1 var(--font-sofia), sans-serif;
+    color: var(--text-muted);
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--line), 0 1px 0 1px var(--line);
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--link);
+    background: var(--accent-soft);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* -------------------------------- Строки -------------------------------- */
+  .rows > * + * { border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent); }
+  .row { display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 1.25rem; }
+
+  /* --------------------------- Окна и подсказки --------------------------- */
+  dialog.modal {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    width: min(calc(100vw - 2rem), var(--modal-w, 34rem));
+    max-width: none;
+    max-height: min(calc(100dvh - 2rem), 52rem);
+    color: var(--text);
+    overflow: hidden;
+    border-radius: 28px;
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 10px;
+    transition: opacity var(--base), scale var(--base) var(--ease-ios), translate var(--base) var(--ease-ios), overlay var(--base) allow-discrete, display var(--base) allow-discrete;
+  }
+  dialog.modal[open] { display: flex; flex-direction: column; position: fixed; inset: 0; opacity: 1; scale: 1; translate: 0 0; }
+  dialog.modal::backdrop { background: transparent; transition: background-color var(--base), backdrop-filter var(--base), overlay var(--base) allow-discrete, display var(--base) allow-discrete; }
+  dialog.modal[open]::backdrop { background: var(--scrim); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  @starting-style {
+    dialog.modal[open] { opacity: 0; scale: 0.96; translate: 0 10px; }
+    dialog.modal[open]::backdrop { background: transparent; backdrop-filter: blur(0); }
+  }
+  /* Боковая панель на компьютере */
+  @media (min-width: 48rem) {
+    dialog.modal-side { margin: 0.75rem 0.75rem 0.75rem auto; height: calc(100dvh - 1.5rem); max-height: none; scale: 1; translate: 2rem 0; }
+    @starting-style { dialog.modal-side[open] { scale: 1; translate: 2rem 0; } }
+  }
+  /* На телефоне окно выезжает снизу, под большой палец */
+  @media (max-width: 47.99rem) {
+    dialog.modal { width: 100vw; margin: auto 0 0; max-height: 92dvh; border-radius: 28px 28px 0 0; scale: 1; translate: 0 100%; opacity: 1; }
+    dialog.modal[open] { inset: auto 0 0; }
+    @starting-style { dialog.modal[open] { opacity: 1; scale: 1; translate: 0 100%; } }
+  }
+  .modal-body { overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem 1.5rem max(1.5rem, env(safe-area-inset-bottom)); }
+
+  .menu { min-width: 13rem; padding: 0.375rem; border-radius: 20px; }
+  .menu-item { display: flex; width: 100%; align-items: center; gap: 0.625rem; min-height: 2.5rem; padding: 0.375rem 0.75rem; border-radius: 14px; font-size: 1rem; font-weight: 550; text-align: left; }
+  @media (pointer: coarse) { .menu-item { min-height: 2.75rem; } }
+  .menu-item:is(:focus-visible, [data-active]) { background-color: color-mix(in srgb, var(--accent-soft) 80%, transparent); outline: none; }
+
+  /* Подсказка к кнопке-значку: <button data-tip="Удалить"> */
+  @media (hover: hover) {
+    [data-tip] { position: relative; }
+    [data-tip]::before {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      z-index: 60;
+      translate: -50% 4px;
+      padding: 0.3125rem 0.6875rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--cream);
+      background: var(--text);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--fast) 0s, translate var(--fast) 0s;
+    }
+    [data-tip]:is(:hover, :focus-visible)::before { opacity: 1; translate: -50% 0; transition-delay: 0.35s; }
+    [data-tip][data-tip-side="right"]::before { bottom: auto; left: calc(100% + 10px); top: 50%; translate: -4px -50%; }
+    [data-tip][data-tip-side="right"]:is(:hover, :focus-visible)::before { translate: 0 -50%; }
+  }
+
+  /* Серая заготовка на время загрузки */
+  .skeleton { border-radius: 14px; background: linear-gradient(100deg, var(--sand) 35%, color-mix(in srgb, var(--sand) 40%, var(--paper)) 50%, var(--sand) 65%) 0 0 / 250% 100%; animation: shimmer 1.5s linear infinite; }
+}
+
+/*
+ * Таблицы управления на телефоне: каждая строка — отдельная карточка.
+ * Раньше таблицу надо было двигать вбок, и кнопки справа никто не находил.
+ */
+@media (max-width: 63.99rem) {
+  .stack-table,
+  .stack-table tbody { display: block; }
+  .stack-table thead { display: none; }
+  .stack-table tr { display: block; padding: 1rem 1.25rem; }
+  .stack-table tr:hover { background: none; }
+  .stack-table tbody td { display: block; padding: 0.25rem 0; text-align: left; }
+  .stack-table td:empty { display: none; }
+  .stack-table tbody td[data-label] { display: flex; justify-content: space-between; gap: 1rem; }
+  .stack-table td[data-label]::before { content: attr(data-label); color: var(--text-muted); }
+  .stack-table td:last-child > div { justify-content: flex-start; }
+}
+
+@layer components {
+  .toast { animation: toast-in 0.36s var(--ease-spring); }
+  .toast-out { opacity: 0; translate: 0 8px; transition: opacity 0.18s, translate 0.18s; }
+}
+@keyframes toast-in { from { opacity: 0; translate: 0 18px; scale: 0.94; } }

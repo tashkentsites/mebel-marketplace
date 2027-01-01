@@ -52,11 +52,11 @@ export function SupportBar() {
   if (!answered || inChat || pathname.startsWith('/admin')) return null
 
   return (
-    <Link href="/support" prefetch={false} onClick={() => setAnswered(false)} className="block bg-accent text-white">
-      <span className="mx-auto flex min-h-11 max-w-6xl items-center gap-2 px-4 text-sm">
-        <span className="font-semibold">{dict.news.supportReply}</span>
+    <div className="page pt-3">
+      <Link href="/support" prefetch={false} onClick={() => setAnswered(false)} className="drop drop-ink flex min-h-12 items-center gap-3 rounded-full bg-accent px-5 text-white">
+        <span className="min-w-0 flex-1 truncate font-semibold">{dict.news.supportReply}</span>
         <span className="underline underline-offset-4">{dict.news.read}</span>
-      </span>
-    </Link>
+      </Link>
+    </div>
   )
 }

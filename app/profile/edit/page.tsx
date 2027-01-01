@@ -18,11 +18,11 @@ export default async function ProfileEditPage() {
     .maybeSingle()
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
+    <div className="page max-w-3xl! py-6 sm:py-10">
       <ScreenHeader title="Личные данные" />
 
-      <p className="mb-4 text-sm leading-relaxed text-text-muted">
-        Имя видят люди, с которыми вы общаетесь на площадке. Почта — {user.email} — меняется
+      <p className="mb-5 text-text-muted">
+        Имя видят люди, с которыми вы общаетесь на площадке. Почта {user.email} меняется
         через поддержку.
       </p>
 

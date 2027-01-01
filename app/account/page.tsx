@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { signOut } from '@/app/auth/actions'
 import { RoleSwitcher } from '@/components/role-switcher'
+import { EmptyState, ScreenTitle } from '@/components/ui/states'
+import { IconPhone } from '@/components/ui-icons'
 import { PhoneReveal } from '@/components/phone-reveal'
 import { ORDER_STATUSES, STATUS_STYLES, type OrderStatus } from '@/lib/orders'
 import { createClient } from '@/lib/supabase/server'
@@ -43,102 +45,52 @@ export default async function AccountPage() {
   const orders = (data ?? []) as unknown as Row[]
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
-        <div>
-          <div className="text-sm font-semibold text-text-muted">
-            Личный кабинет
-          </div>
-          <h1 className="display mt-1 text-xl">{profile?.full_name ?? 'Покупатель'}</h1>
-        </div>
+    <div className="page max-w-4xl! py-6 sm:py-10">
+      <ScreenTitle title="Мои заявки" text={profile?.full_name}>
+        {profile?.role === 'admin' && <RoleSwitcher current="/account" />}
+        <Link href="/favorites" prefetch={false} className="btn btn-glass">Любимое</Link>
+        <form action={signOut}>
+          <button type="submit" className="btn btn-quiet">Выйти</button>
+        </form>
+      </ScreenTitle>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {profile?.role === 'admin' && <RoleSwitcher current="/account" />}
-          <Link
-            href="/catalog"
-            className="press rounded-[var(--radius)] bg-accent px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-deep"
-          >
-            В каталог
-          </Link>
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="rounded-xl border border-line px-4 py-2 text-sm text-text-muted transition-colors hover:border-accent hover:text-text"
-            >
-              Выйти
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <h2 className="display text-lg">Мои заявки</h2>
-
-      <div className="mt-7 space-y-3">
-        {orders.length === 0 ? (
-          <div className="rounded-3xl rounded-3xl border border-dashed border-line bg-paper p-12 text-center">
-            <p className="text-text-muted">
-              Заявок пока нет. Найдите мебель в каталоге и оставьте заявку мастеру —
-              она появится здесь.
-            </p>
-            <Link
-              href="/catalog"
-              className="rounded-xl mt-5 inline-block bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-deep"
-            >
-              Смотреть каталог
-            </Link>
-          </div>
-        ) : (
-          orders.map((order) => (
-            <div key={order.id} className="rounded-3xl bg-paper p-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <span
-                  className={`rounded-xl px-3 py-1 text-sm font-semibold ${
-                    STATUS_STYLES[order.status] ?? ''
-                  }`}
-                >
-                  {ORDER_STATUSES[order.status] ?? order.status}
-                </span>
-
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">
-                    {order.title ?? 'Заявка'}
-                  </span>
-                  <span className="block text-sm text-text-muted">
-                    {order.companies?.name}
-                    {' · '}
-                    {new Date(order.created_at).toLocaleDateString('ru-RU')}
-                  </span>
-                </span>
-
+      {orders.length === 0 ? (
+        <EmptyState title="Заявок пока нет" text="Найдите мебель и напишите мастеру. Здесь будет видно, кому вы писали и на каком этапе заказ.">
+          <Link href="/catalog" prefetch={false} className="btn btn-primary">Смотреть каталог</Link>
+        </EmptyState>
+      ) : (
+        <ul className="surface rows">
+          {orders.map((order) => (
+            <li key={order.id} className="p-5 sm:px-6">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <div className="min-w-0 flex-1 basis-56">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="text-lg font-semibold text-text">{order.title ?? 'Заявка'}</span>
+                    <span className={`badge ${STATUS_STYLES[order.status] ?? ''}`}>{ORDER_STATUSES[order.status] ?? order.status}</span>
+                  </div>
+                  <div className="mt-0.5 text-text-muted">
+                    {order.companies && (
+                      <Link href={`/company/${order.companies.slug ?? order.companies.id}`} prefetch={false} className="link">{order.companies.name}</Link>
+                    )}
+                    {order.companies && ', '}
+                    {new Date(order.created_at).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })}
+                  </div>
+                </div>
                 {order.companies?.has_phone && (
                   <PhoneReveal
                     companyId={order.companies.id}
                     labelShow="Показать номер"
                     labelMissing="Номер недоступен"
-                    className="rounded-xl border border-line px-4 py-2 text-sm transition-colors hover:bg-sand"
-                    icon={null}
+                    className="btn btn-glass num"
+                    icon={<IconPhone />}
                   />
                 )}
-
-                {order.companies && (
-                  <Link
-                    href={`/company/${order.companies.slug ?? order.companies.id}`}
-                    className="text-sm font-semibold text-accent-deep hover:underline"
-                  >
-                    Мастер
-                  </Link>
-                )}
               </div>
-
-              {order.comment && (
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text-muted">
-                  {order.comment}
-                </p>
-              )}
-            </div>
-          ))
-        )}
-      </div>
+              {order.comment && <p className="mt-2 max-w-prose whitespace-pre-line text-text-muted">{order.comment}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

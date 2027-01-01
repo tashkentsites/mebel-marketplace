@@ -17,7 +17,7 @@ export function Stars({
   className?: string
 }) {
   const px = size === 'large' ? 'size-5' : 'size-3.5'
-  const text = size === 'large' ? 'text-base' : 'text-xs'
+  const text = size === 'large' ? 'text-base' : 'text-[0.9375rem]'
 
   if (!count) {
     return (
@@ -41,7 +41,7 @@ export function Stars({
             <span key={star} className={`relative ${px}`}>
               <StarShape className={`absolute inset-0 ${px} text-line`} />
               <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-                <StarShape className={`${px} text-[#f5b301]`} />
+                <StarShape className={`${px} text-star`} />
               </span>
             </span>
           )

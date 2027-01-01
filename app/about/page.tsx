@@ -13,78 +13,53 @@ export default async function AboutPage() {
   const t = dict.about
 
   return (
-    <>
-      <section className="wall">
-        <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-[3px] pb-[3px] lg:grid-cols-[7fr_6fr]">
-          <div className="front px-4 pb-12 pt-10 sm:px-10 sm:pt-16 lg:pb-20">
-            <h1 className="display max-w-xl text-4xl leading-[1.08] text-text sm:text-5xl">
-              {t.title}
-            </h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-text-muted">{t.lead}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link href="/catalog" className="press rounded-xl bg-[#fcfbf8] px-7 py-4 font-semibold text-[#1b2f6c]">
-                {t.findMaster}
-              </Link>
-              <Link href="/auth" className="font-semibold text-text underline underline-offset-4">
-                {t.signIn}
-              </Link>
-            </div>
-          </div>
-          <div className="niche-room relative min-h-64">
-            <span className="niche-view">
-              <FurniturePicture slug="kitchens" priority className="h-full w-full object-cover" />
-            </span>
+    <div className="page py-8 sm:py-14">
+      <section className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+        <div>
+          <h1 className="display text-5xl text-text sm:text-7xl">{t.title}</h1>
+          <p className="mt-5 max-w-lg text-lg text-text-muted">{t.lead}</p>
+          <div className="mt-7 flex flex-wrap gap-2">
+            <Link href="/catalog" prefetch={false} className="btn btn-primary btn-lg">{t.findMaster}</Link>
+            <Link href="/auth" prefetch={false} className="btn btn-glass btn-lg">{t.signIn}</Link>
           </div>
         </div>
+        <FurniturePicture slug="kitchens" priority className="h-auto w-full rounded-4xl" />
       </section>
 
-      {/* Как это работает: это и правда порядок действий, поэтому с номерами */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-        <h2 className="display text-3xl text-text">{t.howTitle}</h2>
-        <ol className="mt-8 border-t border-line-dark">
+      {/* Это и правда порядок действий, поэтому с номерами */}
+      <section className="mt-20">
+        <h2 className="display text-4xl text-text sm:text-5xl">{t.howTitle}</h2>
+        <ol className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-3">
           {t.steps.map((step, index) => (
-            <li
-              key={step.title}
-              className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b border-line-dark py-6 sm:grid-cols-[4rem_14rem_1fr] sm:items-baseline"
-            >
-              <span className="display text-3xl text-accent">{index + 1}</span>
-              <h3 className="display text-xl text-text">{step.title}</h3>
-              <p className="col-start-2 mt-2 max-w-xl leading-relaxed text-text-muted sm:col-start-3 sm:mt-0">
-                {step.text}
-              </p>
+            <li key={step.title} className="border-t-2 border-accent pt-5">
+              <span className="display text-5xl text-link">{index + 1}</span>
+              <h3 className="display mt-3 text-2xl text-text">{step.title}</h3>
+              <p className="mt-2 text-text-muted">{step.text}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* Мастерам: снимок мастерской и короткий перечень условий */}
-      <section className="oak-inside">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[5fr_7fr]">
-          <div>
-            <h2 className="display text-3xl leading-tight sm:text-4xl">{t.masterTitle}</h2>
-            <p className="mt-4 text-lg leading-relaxed">{t.masterText}</p>
-            <Link
-              href="/auth"
-              className="press mt-7 inline-block rounded-xl bg-oak-ink px-7 py-4 font-semibold text-white"
-            >
-              {t.becomeMaster}
-            </Link>
-          </div>
-          <dl className="flat bg-paper px-5 text-base-text sm:px-8" data-theme="light">
-            {t.why.map((item) => (
-              <div key={item.title} className="border-b border-line py-5 last:border-0 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-6">
-                <dt className="font-bold text-text">{item.title}</dt>
-                <dd className="mt-1 leading-relaxed text-text-muted sm:mt-0">{item.text}</dd>
-              </div>
-            ))}
-          </dl>
+      <section className="mt-20 grid grid-cols-1 gap-x-14 gap-y-8 rounded-4xl bg-accent p-6 text-white sm:p-12 lg:grid-cols-[5fr_7fr]">
+        <div>
+          <h2 className="display text-4xl sm:text-5xl">{t.masterTitle}</h2>
+          <p className="mt-4 text-lg text-white/85">{t.masterText}</p>
+          <Link href="/auth" prefetch={false} className="btn btn-light btn-lg mt-7">{t.becomeMaster}</Link>
         </div>
+        <dl className="divide-y divide-white/20">
+          {t.why.map((item) => (
+            <div key={item.title} className="py-4 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[8rem_1fr] sm:gap-6">
+              <dt className="font-bold">{item.title}</dt>
+              <dd className="mt-1 text-white/85 sm:mt-0">{item.text}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-        <h2 className="display max-w-2xl text-3xl leading-tight text-text">{t.moneyTitle}</h2>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-muted">{t.moneyText}</p>
+      <section className="mt-20 max-w-3xl">
+        <h2 className="display text-4xl text-text sm:text-5xl">{t.moneyTitle}</h2>
+        <p className="mt-4 text-lg text-text-muted">{t.moneyText}</p>
       </section>
-    </>
+    </div>
   )
 }

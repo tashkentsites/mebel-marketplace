@@ -11,40 +11,28 @@ export default async function PrivacyPage() {
   const dict = await getDictionary()
 
   return (
-    <>
-      <div className="border-b border-line bg-paper">
-        <div className="mx-auto max-w-3xl px-4 py-10">
-          <h1 className="display text-3xl text-text">{dict.privacy.title}</h1>
-          <p className="mt-6 leading-relaxed text-text-muted">{dict.privacy.lead}</p>
-        </div>
+    <div className="page max-w-3xl! py-8 sm:py-14">
+      <h1 className="display text-5xl text-text sm:text-6xl">{dict.privacy.title}</h1>
+      <p className="mt-4 text-lg text-text-muted">{dict.privacy.lead}</p>
+
+      <div className="mt-10 space-y-9">
+        {dict.privacy.sections.map((section) => (
+          <section key={section.title}>
+            <h2 className="display text-2xl text-text">{section.title}</h2>
+            <div className="mt-3 space-y-3">
+              {section.body.map((paragraph) => <p key={paragraph} className="text-text">{paragraph}</p>)}
+            </div>
+          </section>
+        ))}
       </div>
 
-      <div className="mx-auto max-w-3xl px-4 py-12">
-        <div className="space-y-10">
-          {dict.privacy.sections.map((section) => (
-            <section key={section.title}>
-              <h2 className="display text-lg">{section.title}</h2>
-              <div className="mt-5 space-y-3">
-                {section.body.map((paragraph) => (
-                  <p key={paragraph} className="leading-relaxed text-text-muted">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <div className="mt-12 rounded-[var(--radius)] border border-line bg-paper p-6">
-          <p className="leading-relaxed">
+      <p className="note mt-12">
             {dict.privacy.footerStart}{' '}
-            <Link href="/terms" className="font-semibold text-accent-deep hover:underline">
+            <Link href="/terms" className="link">
               {dict.privacy.footerLink}
             </Link>
             {dict.privacy.footerEnd}
-          </p>
-        </div>
-      </div>
-    </>
+      </p>
+    </div>
   )
 }

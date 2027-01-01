@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { NoCompany } from '@/app/dashboard/no-company'
+import { ScreenTitle } from '@/components/ui/states'
 import { formatPrice } from '@/lib/constants'
 import { getSellerContext } from '@/lib/session'
 import { BoostForm } from './boost-form'
@@ -16,22 +17,7 @@ const PROMOTION_STATUS: Record<string, string> = {
 export default async function PromotionPage() {
   const { supabase, company } = await getSellerContext()
 
-  if (!company) {
-    return (
-      <div>
-        <h2 className="display text-xl">Продвижение</h2>
-        <div className="mt-7 rounded-3xl rounded-3xl border border-dashed border-line bg-paper p-10 text-center">
-          <p className="text-text-muted">Сначала создайте профиль мастерской.</p>
-          <Link
-            href="/profile"
-            className="rounded-xl mt-5 inline-block bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-deep"
-          >
-            Заполнить профиль
-          </Link>
-        </div>
-      </div>
-    )
-  }
+  if (!company) return <NoCompany title="Продвижение" text="Поднимать пока нечего. Сначала создайте страницу мастерской." />
 
   const [productsResult, promotionsResult] = await Promise.all([
     supabase
@@ -51,53 +37,31 @@ export default async function PromotionPage() {
   const promotions = promotionsResult.data ?? []
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="display text-xl">Продвижение</h2>
-        <p className="mt-5 max-w-2xl leading-relaxed text-text-muted">
-          Поднимает вашу мебель выше других в каталоге и в поиске по площадке.
-          Чем выше — тем больше звонков.
-        </p>
-      </div>
+    <div className="max-w-4xl space-y-6">
+      <ScreenTitle title="Продвижение" text="Ставит вашу мебель выше других в каталоге и в поиске." />
 
       <BoostForm products={productsResult.data ?? []} />
 
-      <div className="rounded-xl border border-line bg-cream p-5 text-sm leading-relaxed">
-        <strong className="font-semibold">Как оплатить.</strong> Оплата через Payme и Click
-        подключается — пока после заказа продвижения с вами свяжется администратор
-        площадки и подтвердит оплату вручную.
+      <div className="note">
+        Payme и Click ещё подключаются. Пока после заказа с вами свяжется администратор и подтвердит оплату вручную.
       </div>
 
       {promotions.length > 0 && (
-        <div>
-          <h3 className="display text-lg">История продвижения</h3>
-          <div className="mt-6 overflow-x-auto rounded-3xl bg-paper">
-            <table className="w-full min-w-[480px] text-left text-sm">
-              <thead className="border-b border-line text-sm font-semibold text-text-muted">
-                <tr>
-                  <th className="px-4 py-3">Дата</th>
-                  <th className="px-4 py-3">Срок</th>
-                  <th className="px-4 py-3">Сумма</th>
-                  <th className="px-4 py-3">Статус</th>
-                </tr>
-              </thead>
-              <tbody>
-                {promotions.map((promo) => (
-                  <tr key={promo.id} className="border-b border-line last:border-0">
-                    <td className="px-4 py-3">
-                      {new Date(promo.created_at).toLocaleDateString('ru-RU')}
-                    </td>
-                    <td className="px-4 py-3 text-text-muted">{promo.hours} ч</td>
-                    <td className="px-4 py-3">{formatPrice(promo.amount)}</td>
-                    <td className="px-4 py-3 text-text-muted">
-                      {PROMOTION_STATUS[promo.status] ?? promo.status}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <section>
+          <h2 className="display mb-3 mt-4 text-2xl text-text">Что заказывали</h2>
+          <ul className="surface rows">
+            {promotions.map((promo) => (
+              <li key={promo.id} className="row num flex-wrap">
+                <time dateTime={promo.created_at} className="w-28">{new Date(promo.created_at).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })}</time>
+                <span className="flex-1 text-text-muted">{promo.hours} ч</span>
+                <span className="font-semibold">{formatPrice(promo.amount)}</span>
+                <span className={`badge ${promo.status === 'active' ? 'badge-done' : promo.status === 'pending' ? 'badge-process' : ''}`}>
+                  {PROMOTION_STATUS[promo.status] ?? promo.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )

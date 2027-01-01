@@ -48,14 +48,14 @@ export function PhoneCard({
 
   if (verified || done) {
     return (
-      <div className="flex items-center gap-3 rounded-3xl bg-paper p-5">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#e7f6ec] text-[#1f9d55]">
+      <div className="surface flex items-center gap-3 p-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-status-done/15 text-status-done">
           <ShieldMark done />
         </span>
         <div>
           <div className="font-semibold text-text">Номер подтверждён</div>
-          <div className="text-sm text-text-muted">
-            В каталоге у вас отметка «номер проверен» — клиенты доверяют таким больше
+          <div className="text-[0.9375rem] text-text-muted">
+            В каталоге у вас отметка «номер проверен», клиенты доверяют таким больше
           </div>
         </div>
       </div>
@@ -63,22 +63,22 @@ export function PhoneCard({
   }
 
   return (
-    <div className="rounded-3xl bg-paper p-5">
+    <div className="surface p-5 sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sand text-accent">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sand text-link">
           <ShieldMark done={false} />
         </span>
         <div>
           <div className="font-semibold text-text">Подтвердите номер</div>
-          <div className="text-sm text-text-muted">
+          <div className="text-[0.9375rem] text-text-muted">
             Отметка «номер проверен» в каталоге. Это необязательно, но клиенты чаще звонят тем, у кого она есть
           </div>
         </div>
       </div>
 
       {!hasPhone ? (
-        <p className="mt-4 rounded-2xl bg-cream px-4 py-3 text-sm text-text-muted">
-          Сначала укажите телефон в профиле мастерской — потом его можно будет подтвердить.
+        <p className="mt-4 well px-4 py-3 text-[0.9375rem] text-text-muted">
+          Сначала укажите телефон в профиле мастерской, потом его можно будет подтвердить.
         </p>
       ) : !viaBot ? (
         requestId ? (
@@ -101,9 +101,9 @@ export function PhoneCard({
               })
             }}
           >
-            <div className="rounded-2xl bg-cream px-4 py-3 text-sm leading-relaxed text-text-muted">
+            <div className="well px-4 py-3 text-[0.9375rem] leading-relaxed text-text-muted">
               Код отправлен в Telegram на номер, оканчивающийся на <b className="text-text">{tail}</b>.
-              Он придёт от <b className="text-text">Verification Codes</b> — официального чата Telegram
+              Он придёт от <b className="text-text">Verification Codes</b>, официального чата Telegram
               с синей галочкой.
             </div>
             <input
@@ -119,7 +119,7 @@ export function PhoneCard({
             <button
               type="submit"
               disabled={pending || code.length < 4}
-              className="press mt-3 w-full rounded-xl bg-[#2aabee] px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="btn btn-primary w-full mt-3"
             >
               {pending ? 'Проверяем…' : 'Подтвердить'}
             </button>
@@ -140,11 +140,11 @@ export function PhoneCard({
                   } else setError(r.error ?? 'Не получилось')
                 })
               }
-              className="press mt-4 w-full rounded-xl bg-[#2aabee] px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="btn btn-primary w-full mt-4"
             >
               {pending ? 'Отправляем…' : 'Получить код в Telegram'}
             </button>
-            <p className="mt-2 text-center text-xs text-text-muted">
+            <p className="mt-2 text-center text-sm text-text-muted">
               Код пришлёт сам Telegram, как это делают банки. Никому его не сообщайте
             </p>
           </>
@@ -155,15 +155,15 @@ export function PhoneCard({
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="press mt-4 block rounded-xl bg-[#2aabee] px-6 py-3 text-center font-semibold text-white transition-opacity hover:opacity-90"
+            className="btn btn-primary w-full mt-4"
           >
             Открыть бота
           </a>
-          <div className="mt-3 rounded-2xl bg-cream px-4 py-3 text-sm leading-relaxed text-text-muted">
+          <div className="mt-3 well px-4 py-3 text-[0.9375rem] leading-relaxed text-text-muted">
             Откроется наш бот <b className="text-text">Mebel</b>.
             {telegramConnected
-              ? ' Внизу появится кнопка Telegram «Поделиться номером» — нажмите её, больше ничего делать не нужно.'
-              : ' Нажмите «Start», а потом кнопку Telegram «Поделиться номером» — больше ничего делать не нужно.'}
+              ? ' Внизу появится кнопка Telegram «Поделиться номером». Нажмите её, и всё готово.'
+              : ' Нажмите «Start», а потом кнопку Telegram «Поделиться номером», и всё готово.'}
             <br />
             <br />
             Номер увидим только мы, в каталоге он не появится: там будет лишь отметка, что он проверен.
@@ -186,13 +186,13 @@ export function PhoneCard({
               else setError(result.error ?? 'Не получилось')
             })
           }
-          className="press mt-4 w-full rounded-xl border border-line px-6 py-3 font-semibold text-text transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+          className="btn btn-glass w-full mt-4"
         >
           {pending ? 'Готовим…' : 'Подтвердить номер'}
         </button>
       )}
 
-      {error && <p className="mt-2 text-sm text-status-error">{error}</p>}
+      {error && <p role="alert" className="note note-error mt-3">{error}</p>}
 
       {hasPhone && gateway && (
         <button
@@ -201,7 +201,7 @@ export function PhoneCard({
             setViaBot(!viaBot)
             setError(null)
           }}
-          className="mt-3 w-full text-center text-sm text-text-muted underline underline-offset-4 hover:text-accent"
+          className="mt-3 w-full btn btn-quiet"
         >
           {viaBot ? 'Получить код в Telegram' : 'Код не приходит? Подтвердить через нашего бота'}
         </button>
