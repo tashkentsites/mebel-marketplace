@@ -10,6 +10,7 @@ export const uz: typeof ru = {
     back: 'Orqaga',
     priceOnRequest: "Narxi so'rov bo'yicha",
     currency: "so'm",
+    perM2: '/ m²',
     from: 'dan',
     share: 'Ulashish',
     shareCopied: 'Havola nusxalandi',

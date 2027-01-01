@@ -10,6 +10,7 @@ import { EmptyState, ScreenTitle } from '@/components/ui/states'
 import { toast, toastUndo } from '@/components/ui/toast'
 import { formatPhone, formatPrice, telHref, WORK_TYPES } from '@/lib/constants'
 import { plural } from '@/lib/i18n'
+import type { ProductAttributes } from '@/lib/attributes'
 import type { Company } from '@/lib/types'
 import { useHotkeys } from '@/lib/use-hotkeys'
 import { decideCompany, decideProducts } from '../actions'
@@ -20,6 +21,7 @@ export type PendingProduct = {
   description: string | null
   price: number | null
   price_from: boolean
+  attributes: ProductAttributes | null
   currency: string
   created_at: string
   moderation_verdict: string | null
@@ -188,7 +190,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
                     , {date(product.created_at)}
                   </p>
                   <p className="num mt-1 font-semibold text-text">
-                    {product.price ? `${product.price_from ? 'от ' : ''}${formatPrice(product.price)}` : 'Цена не указана'}
+                    {product.price ? formatPrice(product.price, product.price_from, product.attributes?.price_unit) : 'Цена не указана'}
                   </p>
                   {product.description && <p className="mt-2 line-clamp-4 max-w-prose text-text-muted">{product.description}</p>}
                   {/* Все снимки: чужое фото чаще прячут вторым или третьим */}

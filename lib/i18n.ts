@@ -37,15 +37,17 @@ export function clientDict(dict: Dict): ClientDict {
 }
 
 /** Цена на языке страницы: 12500000 → «12 500 000 сум» / «12 500 000 so'm» */
-export function priceIn(dict: ClientDict, price: number | null, priceFrom = false): string {
+export function priceIn(dict: ClientDict, price: number | null, priceFrom = false, unit?: 'm2'): string {
   if (price === null || price === undefined) return dict.common.priceOnRequest
   const formatted = new Intl.NumberFormat('ru-RU').format(price)
 
+  const per = unit === 'm2' ? ` ${dict.common.perM2}` : ''
+
   // По-узбекски «от» ставится после числа: «12 500 000 so'm dan»
   if (dict.code === 'uz') {
-    return `${formatted} ${dict.common.currency}${priceFrom ? ` ${dict.common.from}` : ''}`
+    return `${formatted} ${dict.common.currency}${per}${priceFrom ? ` ${dict.common.from}` : ''}`
   }
-  return `${priceFrom ? `${dict.common.from} ` : ''}${formatted} ${dict.common.currency}`
+  return `${priceFrom ? `${dict.common.from} ` : ''}${formatted} ${dict.common.currency}${per}`
 }
 
 /** Район на языке страницы. В базе районы хранятся по-русски. */

@@ -6,7 +6,7 @@ import { useDict } from '@/components/locale-provider'
 import { IconChevron, IconClose } from '@/components/ui-icons'
 import { priceIn } from '@/lib/i18n'
 
-export type ViewerPhoto = { url: string; title: string; price?: number | null; priceFrom?: boolean; productId?: number }
+export type ViewerPhoto = { url: string; title: string; price?: number | null; priceFrom?: boolean; priceUnit?: 'm2'; productId?: number }
 
 /** Просмотр фото на весь экран: стрелки, Esc, листание пальцем. */
 export function PhotoViewer({
@@ -80,7 +80,7 @@ export function PhotoViewer({
             <div className="min-w-0 pl-2">
               <div className="truncate font-semibold">{current.title}</div>
               {current.price != null && (
-                <div className="num text-white/75">{priceIn(dict, current.price, current.priceFrom)}</div>
+                <div className="num text-white/75">{priceIn(dict, current.price, current.priceFrom, current.priceUnit)}</div>
               )}
             </div>
             <div className="flex items-center gap-2">

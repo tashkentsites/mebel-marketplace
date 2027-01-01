@@ -74,6 +74,8 @@ export type ProductAttributes = {
   depth_cm?: number
   /** Срок изготовления, дней */
   made_days?: number
+  /** Цена указана за квадратный метр, а не за всю работу */
+  price_unit?: 'm2'
   delivery?: boolean
   installation?: boolean
 }
@@ -100,6 +102,7 @@ export function parseAttributes(formData: FormData): ProductAttributes {
   for (const key of FLAG_FIELDS) {
     if (formData.get(`attr_${key}`) === 'on') out[key] = true
   }
+  if (formData.get('price_unit') === 'm2') out.price_unit = 'm2'
   return out
 }
 

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { RequestForm } from '@/components/request-form'
+import { CompanyLogo } from '@/components/company-logo'
 import { ContactButtons } from '@/components/contact-buttons'
 import { FavoriteButton } from '@/components/favorite-button'
 import { ProductCard, ProductGrid } from '@/components/product-card'
@@ -29,7 +30,7 @@ async function getProduct(id: string) {
       .select(
         `id, company_id, category_id, slug, title, description, type, price,
          price_from, currency, status, boosted_until, views_count, created_at,
-         companies!inner (id, name, slug, district, has_phone, rating_avg, rating_count, work_type, telegram, instagram),
+         companies!inner (id, name, slug, district, logo_url, has_phone, rating_avg, rating_count, work_type, telegram, instagram),
          product_images (id, product_id, url, sort_order),
          categories (id, name, slug), attributes`,
       )
@@ -51,20 +52,15 @@ async function getMaster(companyId: number, excludeProductId: number) {
   try {
     const supabase = await createClient()
 
-    const [companyResult, othersResult, countResult, reviewsResult] = await Promise.all([
-      supabase
-        .from('companies')
-        .select('id, name, slug, district, work_type, description, logo_url, created_at')
-        .eq('id', companyId)
-        .maybeSingle(),
+    const [othersResult, countResult, reviewsResult] = await Promise.all([
       supabase
         .from('products')
         .select(
           `id, company_id, category_id, slug, title, description, type, price,
            price_from, currency, status, boosted_until, views_count, created_at,
-           companies (id, name, slug, district, has_phone, rating_avg, rating_count, work_type),
+           companies (id, name, slug, district, logo_url, has_phone, rating_avg, rating_count, work_type),
            product_images (id, product_id, url, sort_order),
-           categories (id, name, slug)`,
+           categories (id, name, slug), attributes`,
         )
         .eq('company_id', companyId)
         .eq('status', 'active')
@@ -88,13 +84,12 @@ async function getMaster(companyId: number, excludeProductId: number) {
     ])
 
     return {
-      master: companyResult.data,
       others: (othersResult.data ?? []) as unknown as ProductCardType[],
       worksCount: countResult.count ?? 0,
       reviews: (reviewsResult.data ?? []) as Review[],
     }
   } catch {
-    return { master: null, others: [] as ProductCardType[], worksCount: 0, reviews: [] as Review[] }
+    return { others: [] as ProductCardType[], worksCount: 0, reviews: [] as Review[] }
   }
 }
 
@@ -112,12 +107,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!product) return { title: 'Товар не найден' }
 
   return {
-    title: `${product.title} — ${formatPrice(product.price, product.price_from)}`,
+    title: `${product.title} — ${formatPrice(product.price, product.price_from, product.attributes?.price_unit)}`,
     description:
       product.description ??
       `${product.title} от ${product.companies?.name ?? 'мастера'} в Ташкенте. ${formatPrice(
         product.price,
         product.price_from,
+        product.attributes?.price_unit,
       )}.`,
   }
 }
@@ -144,9 +140,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   if (a.made_days) specs.push({ name: dict.product.madeIn, value: `${a.made_days} ${dict.product.days}` })
   const extras = [a.delivery && dict.product.delivery, a.installation && dict.product.installation].filter(Boolean)
   if (extras.length) specs.push({ name: dict.product.extra, value: extras.join(', ') })
-  const { master, others, worksCount, reviews } = company
+  const { others, worksCount, reviews } = company
     ? await getMaster(company.id, product.id)
-    : { master: null, others: [], worksCount: 0, reviews: [] as Review[] }
+    : { others: [], worksCount: 0, reviews: [] as Review[] }
 
   // Считаем просмотр товара — попадёт в статистику мастера и площадки
   await bumpViews('product', product.id)
@@ -184,7 +180,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           </div>
 
           <div className="glass mt-5 p-5 sm:p-6">
-            <div className="display num text-4xl text-text">{priceIn(dict, product.price, product.price_from)}</div>
+            <div className="display num text-4xl text-text">{priceIn(dict, product.price, product.price_from, a.price_unit)}</div>
             {product.type === 'custom_order' && <p className="mt-2 text-text-muted">{dict.product.customNote}</p>}
 
             {company && (
@@ -207,14 +203,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                   prefetch={false}
                   className="press group mt-5 flex items-center gap-3.5 border-t border-line pt-5"
                 >
-                  <span className="avatar display size-13 text-xl">
-                    {master?.logo_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={master.logo_url} alt="" />
-                    ) : (
-                      company.name.charAt(0)
-                    )}
-                  </span>
+                  <CompanyLogo name={company.name} url={company.logo_url} className="size-14 rounded-2xl! text-xl" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-text group-hover:text-link">{company.name}</span>
                     <span className="block text-[0.9375rem] text-text-muted">
