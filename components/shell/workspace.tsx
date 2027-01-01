@@ -75,7 +75,7 @@ export function WorkspaceFrame({ role, counts, children }: { role: Role; counts:
         <aside className="hidden w-60 shrink-0 lg:block">
           <div className="glass workspace-rail sticky top-4 flex h-[calc(100dvh-2rem)] flex-col gap-1 p-3">
             <Link href="/" prefetch={false} aria-label="На сайт" className="mb-3 flex h-12 items-center rounded-full px-4">
-              <Logo className="h-6" />
+              <Logo className="h-7" />
             </Link>
             <SearchButton wide className="mb-3 w-full" />
             <nav aria-label="Разделы" className="flex flex-col gap-1">
@@ -109,7 +109,7 @@ export function WorkspaceFrame({ role, counts, children }: { role: Role; counts:
         {work && (
           <div className="mb-4 flex items-center justify-between lg:hidden">
             <Link href="/" prefetch={false} aria-label="На сайт" className="flex h-11 items-center">
-              <Logo className="h-6" />
+              <Logo className="h-7" />
             </Link>
             <SearchButton />
           </div>

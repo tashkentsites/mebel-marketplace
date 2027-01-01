@@ -82,7 +82,7 @@
 
   .logo {
     display: block;
-    aspect-ratio: 398.7 / 116;
+    aspect-ratio: 368.4 / 86;
     background: url(../brand/logo.svg) center / contain no-repeat;
   }
   [data-theme="dark"] .logo { background-image: url(../brand/logo-light.svg); }

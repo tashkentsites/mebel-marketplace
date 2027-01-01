@@ -38,7 +38,7 @@ export function Footer({ dict }: { dict: Dict }) {
       {/* Запас снизу на телефоне: над страницей висит меню и закрыло бы последнюю строку */}
       <div className="page grid grid-cols-2 gap-x-8 gap-y-10 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-12 sm:grid-cols-[1.6fr_1fr_1fr_1fr] lg:pb-14">
         <div className="max-sm:col-span-2">
-          <Logo className="h-7" />
+          <Logo className="h-8" />
           <p className="mt-4 max-w-xs text-text-muted">{dict.footer.about}</p>
           <p className="mt-6 text-text-muted">© {new Date().getFullYear()} Mebel, {dict.footer.city}</p>
         </div>

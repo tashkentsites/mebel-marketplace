@@ -23,7 +23,7 @@ export function Header({ dict, role, theme, counts }: { dict: Dict; role: Role; 
     <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3">
       <div className="glass mx-auto flex h-14 max-w-[76rem] items-center gap-1 rounded-full! pl-5 pr-1.5 sm:h-15 sm:pl-6">
         <Link href="/" aria-label={dict.nav.home} className="mr-2 flex h-11 shrink-0 items-center rounded-full lg:mr-5">
-          <Logo className="h-6" />
+          <Logo className="h-5 min-[380px]:h-6 sm:h-7" />
         </Link>
 
         <Suspense fallback={null}>
