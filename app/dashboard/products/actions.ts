@@ -197,7 +197,7 @@ async function moderateProduct(
   productId: number,
 ) {
   const secret = process.env.AI_MODERATION_SECRET
-  if (!secret) return
+  if (!secret) return console.error('Автопроверка: нет AI_MODERATION_SECRET')
 
   // Ошибка проверки работу не теряет: она остаётся «на проверке» и ждёт человека
   try {
@@ -223,12 +223,13 @@ async function moderateProduct(
       photos: saved.product_images.length,
     })
 
-    await supabase.rpc('apply_ai_moderation', {
+    const { data: result, error } = await supabase.rpc('apply_ai_moderation', {
       p_secret: secret,
       p_product_id: productId,
       p_verdict: decision.verdict,
       p_reason: decision.reason,
     })
+    if (error || result !== 'ok') console.error('Автопроверка: база не приняла решение', error?.message ?? result)
   } catch {
     // Остаётся «на проверке» — разберёт человек
   }

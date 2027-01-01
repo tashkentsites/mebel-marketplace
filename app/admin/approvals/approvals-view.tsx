@@ -40,7 +40,7 @@ const works = (n: number) => plural(n, ['работа', 'работы', 'раб�
  * Работы меняются в базе тут же, «Отменить» возвращает их в очередь.
  * Мастерская ждёт шесть секунд: после решения мастеру уходит сообщение, а его уже не вернуть.
  */
-export function ApprovalsView({ products, companies, start }: { products: PendingProduct[]; companies: PendingCompany[]; start: Tab }) {
+export function ApprovalsView({ problem, products, companies, start }: { problem: string | null; products: PendingProduct[]; companies: PendingCompany[]; start: Tab }) {
   const [tab, setTab] = useState<Tab>(start)
   const [hidden, setHidden] = useState<string[]>([])
   const [picked, setPicked] = useState<number[]>([])
@@ -141,6 +141,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
   return (
     <div className={picked.length ? 'pb-20' : ''}>
       <ScreenTitle title="Проверка" text="Работы без замечаний попадают в каталог сами. Здесь то, что нужно посмотреть вам." />
+      {problem && <p className="note note-process mb-5">Автопроверка не работает: {problem}. Пока всё ждёт вас здесь.</p>}
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="segmented">

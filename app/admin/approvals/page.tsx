@@ -1,13 +1,37 @@
 import { requireAdmin } from '@/lib/session'
 import type { Company } from '@/lib/types'
+import { hasAiKey } from '@/lib/groq'
 import { ApprovalsView, type PendingProduct } from './approvals-view'
 
 export const metadata = { title: 'Проверка' }
+
+/**
+ * Почему автопроверка не работает, или null. Без ключей она молча
+ * оставляет всё в очереди, и со стороны это выглядит как обычная очередь.
+ */
+async function autoCheckProblem(supabase: Awaited<ReturnType<typeof requireAdmin>>['supabase']) {
+  const secret = process.env.AI_MODERATION_SECRET
+  if (!secret) return 'в Cloudflare нет ключа AI_MODERATION_SECRET'
+
+  // Работы с номером 0 не бывает: база сверит ключ и ничего не изменит
+  const { data, error } = await supabase.rpc('apply_ai_moderation', {
+    p_secret: secret,
+    p_product_id: 0,
+    p_verdict: 'review',
+    p_reason: '',
+  })
+  if (error) return 'база не отвечает'
+  if (data !== 'ok') return 'ключ AI_MODERATION_SECRET в Cloudflare не совпадает с ключом в базе'
+  if (!(await hasAiKey())) return 'в Cloudflare нет ключа GROQ_API_KEY'
+  return null
+}
 
 /** Очередь на проверку: мастерские и работы, которых в каталоге ещё нет. */
 export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams
   const { supabase } = await requireAdmin()
+
+  const problem = await autoCheckProblem(supabase)
 
   const { data } = await supabase
     .from('companies_private')
@@ -47,6 +71,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   return (
     <ApprovalsView
+      problem={problem}
       products={pendingProducts}
       companies={pending.map((c) => ({
         id: c.id,
