@@ -16,8 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait',
     // Android показывает этот цвет и значок, пока сайт не ответил:
     // дальше тот же синий подхватывает наша заставка
-    background_color: '#2c4488',
-    theme_color: '#f8f7f3',
+    background_color: '#21409a',
+    theme_color: '#eef0f3',
     lang: 'ru',
     categories: ['shopping', 'business'],
     icons: [

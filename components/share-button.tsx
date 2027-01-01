@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useDict } from '@/components/locale-provider'
+import { IconShare } from '@/components/ui-icons'
 
 /**
  * Кнопка «Поделиться». Мастер сам рассылает свою страницу клиентам —
@@ -37,14 +38,9 @@ export function ShareButton({ title }: { title: string }) {
     <button
       type="button"
       onClick={share}
-      className="press inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2 text-sm text-text-muted transition-colors hover:border-accent hover:text-text"
+      className="btn btn-quiet btn-lg"
     >
-      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.8}
-           strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M12 3v13" />
-        <path d="m8 7 4-4 4 4" />
-        <path d="M5 13v6.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V13" />
-      </svg>
+      <IconShare />
       {copied ? dict.common.shareCopied : dict.common.share}
     </button>
   )

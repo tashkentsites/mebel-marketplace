@@ -17,7 +17,7 @@ export default async function ProfileCompanyPage() {
   if (!user) redirect('/auth?next=/profile/company')
 
   const { data } = await supabase
-    .from('companies')
+    .from('companies_private')
     .select('*')
     .eq('owner_user_id', user.id)
     .maybeSingle()
@@ -38,24 +38,24 @@ export default async function ProfileCompanyPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
+    <div className="page max-w-3xl! py-6 sm:py-10">
       <ScreenHeader title="Моя мастерская" />
 
       {!company && (
-        <p className="mb-4 text-sm leading-relaxed text-text-muted">
-          Заполните — и вы появитесь в каталоге. Телефон, Telegram и Instagram отсюда
+        <p className="mb-5 text-text-muted">
+          Заполните, и вы появитесь в каталоге. Телефон, Telegram и Instagram отсюда
           покупатели увидят на вашей странице. Проверка занимает день.
         </p>
       )}
 
       {company?.status === 'pending' && (
-        <p className="mb-4 rounded-2xl bg-status-process/15 px-4 py-3 text-sm text-status-process">
+        <p className="note note-process mb-4">
           Мастерская на проверке. Как только администратор её откроет, вы появитесь в каталоге.
         </p>
       )}
 
       {company?.status === 'blocked' && (
-        <p className="mb-4 rounded-2xl bg-status-error/15 px-4 py-3 text-sm text-status-error">
+        <p className="note note-error mb-4">
           Мастерская скрыта из каталога.{' '}
           {company.moderation_note ?? 'Свяжитесь с администратором площадки.'}
         </p>
@@ -64,7 +64,7 @@ export default async function ProfileCompanyPage() {
       {company?.status === 'active' && (
         <Link
           href={`/company/${company.slug ?? company.id}`}
-          className="mb-4 inline-block text-sm text-accent hover:underline"
+          className="link mb-3 inline-flex min-h-11 items-center"
         >
           Посмотреть, как видят покупатели
         </Link>

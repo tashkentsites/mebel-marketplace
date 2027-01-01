@@ -13,10 +13,10 @@ export function AttributesFields({ value }: { value?: ProductAttributes | null }
   const a = value ?? {}
 
   return (
-    <fieldset className="space-y-5 rounded-3xl border border-line bg-paper p-5">
+    <fieldset className="space-y-5 border-t border-line pt-6">
       <div>
-        <legend className="font-semibold text-text">Характеристики</legend>
-        <p className="mt-1 text-sm leading-relaxed text-text-muted">
+        <h2 className="display text-2xl text-text">Характеристики</h2>
+        <p className="mt-1 text-[0.9375rem] leading-relaxed text-text-muted">
           По ним клиенты находят вашу работу через поиск и фильтры: «кухня из МДФ в стиле лофт».
           Чем точнее заполнено, тем чаще работу открывают.
         </p>
@@ -24,14 +24,12 @@ export function AttributesFields({ value }: { value?: ProductAttributes | null }
 
       {(Object.keys(CHOICE_GROUPS) as ChoiceKey[]).map((group) => (
         <div key={group}>
-          <div className="mb-2 text-sm font-semibold text-text-muted">
-            {CHOICE_GROUPS[group].ru}
-          </div>
+          <div className="label">{CHOICE_GROUPS[group].ru}</div>
           <div className="flex flex-wrap gap-2">
             {/* Пустой вариант нужен, чтобы можно было снять выбор */}
             <label className="cursor-pointer">
-              <input type="radio" name={`attr_${group}`} value="" defaultChecked={!a[group]} className="peer sr-only" />
-              <span className="block rounded-xl border border-line px-3.5 py-2 text-sm text-text-muted transition-colors peer-checked:border-text peer-checked:text-text">
+              <input type="radio" name={`attr_${group}`} value="" defaultChecked={!a[group]} className="sr-only" />
+              <span className="chip">
                 Не важно
               </span>
             </label>
@@ -42,9 +40,9 @@ export function AttributesFields({ value }: { value?: ProductAttributes | null }
                   name={`attr_${group}`}
                   value={option.key}
                   defaultChecked={a[group] === option.key}
-                  className="peer sr-only"
+                  className="sr-only"
                 />
-                <span className="block rounded-xl border border-line px-3.5 py-2 text-sm transition-colors hover:border-accent peer-checked:border-accent peer-checked:bg-accent peer-checked:font-semibold peer-checked:text-white">
+                <span className="chip">
                   {option.ru}
                 </span>
               </label>
@@ -54,9 +52,7 @@ export function AttributesFields({ value }: { value?: ProductAttributes | null }
       ))}
 
       <div>
-        <div className="mb-2 text-sm font-semibold text-text-muted">
-          Размеры, см
-        </div>
+        <div className="label">Размеры, см</div>
         <div className="grid grid-cols-3 gap-2">
           {(
             [
@@ -66,43 +62,40 @@ export function AttributesFields({ value }: { value?: ProductAttributes | null }
             ] as const
           ).map(([key, title]) => (
             <label key={key} className="block">
-              <span className="mb-1 block text-xs text-text-muted">{title}</span>
+              <span className="mb-1 block text-sm text-text-muted">{title}</span>
               <input
                 name={`attr_${key}`}
                 inputMode="numeric"
                 defaultValue={a[key] ?? ''}
-                placeholder="—"
-                className="w-full rounded-[var(--radius)] border border-line px-3 py-2.5 outline-none transition-colors focus:border-accent"
+                className="field"
               />
             </label>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-text-muted">
-          Для мебели на заказ — размеры показанной работы. Клиент поймёт масштаб.
+        <p className="mt-1.5 text-sm text-text-muted">
+          Для мебели на заказ укажите размеры работы на фото.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block text-sm font-semibold text-text-muted">
-            Срок изготовления, дней
-          </span>
+          <span className="label">Срок изготовления, дней</span>
           <input
             name="attr_made_days"
             inputMode="numeric"
             defaultValue={a.made_days ?? ''}
             placeholder="14"
-            className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none transition-colors focus:border-accent"
+            className="field"
           />
         </label>
 
-        <div className="flex flex-col justify-end gap-2 text-sm">
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="attr_delivery" defaultChecked={Boolean(a.delivery)} className="size-4 accent-[var(--accent)]" />
+        <div className="flex flex-col justify-end gap-1">
+          <label className="flex min-h-9 items-center gap-2.5">
+            <input type="checkbox" name="attr_delivery" defaultChecked={Boolean(a.delivery)} className="check" />
             Доставка по Ташкенту
           </label>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="attr_installation" defaultChecked={Boolean(a.installation)} className="size-4 accent-[var(--accent)]" />
+          <label className="flex min-h-9 items-center gap-2.5">
+            <input type="checkbox" name="attr_installation" defaultChecked={Boolean(a.installation)} className="check" />
             Установка и сборка
           </label>
         </div>

@@ -7,27 +7,36 @@ import { escapeHtml, notifyTelegram } from '@/lib/telegram'
 import { safePath } from '@/lib/safe-path'
 import { requireAdmin } from '@/lib/session'
 
+const NOT_SAVED = 'Не сохранилось. Обновите страницу и попробуйте ещё раз.'
+
 /**
  * База отказала — возвращаемся туда же и говорим об этом. Раньше отказ
  * молча терялся: кнопка нажималась, а мастерская оставалась в очереди.
  */
 function fail(formData: FormData, fallback: string): never {
   const back = safePath(formData.get('back'), fallback)
-  redirect(`${back}?error=${encodeURIComponent('Не сохранилось. Обновите страницу и попробуйте ещё раз.')}`)
+  redirect(`${back}?error=${encodeURIComponent(NOT_SAVED)}`)
 }
 
-/** Одобрить, заблокировать или вернуть мастерскую на проверку. */
+/** Одобрить, заблокировать или вернуть мастерскую на проверку: форма на странице мастерской. */
 export async function setCompanyStatus(formData: FormData) {
+  const { error } = await decideCompany(
+    Number(formData.get('id')),
+    String(formData.get('status') ?? ''),
+    String(formData.get('note') ?? ''),
+  )
+  if (error) fail(formData, '/admin/approvals')
+}
+
+/** То же решение из очереди: без перезагрузки экрана, ошибка возвращается словами. */
+export async function decideCompany(id: number, status: string, reason = ''): Promise<{ error?: string }> {
   const { supabase } = await requireAdmin()
+  const note = String(reason ?? '').trim().slice(0, 1000) || null
 
-  const id = Number(formData.get('id'))
-  const status = String(formData.get('status') ?? '')
-  const note = String(formData.get('note') ?? '').trim() || null
-
-  if (!id || !['pending', 'active', 'blocked'].includes(status)) return
+  if (!Number.isSafeInteger(id) || id < 1 || !['pending', 'active', 'blocked'].includes(status)) return { error: NOT_SAVED }
 
   const { data: before } = await supabase
-    .from('companies')
+    .from('companies_private')
     .select('name, slug, status, telegram_chat_id')
     .eq('id', id)
     .maybeSingle()
@@ -38,7 +47,7 @@ export async function setCompanyStatus(formData: FormData) {
     .update({ status, moderation_note: note, updated_at: new Date().toISOString() })
     .eq('id', id)
     .select('id')
-  if (error || !saved?.length) fail(formData, '/admin/approvals')
+  if (error || !saved?.length) return { error: NOT_SAVED }
 
   /*
    * Мастер ждёт решения и проверять сайт каждый час не будет. Пишем ему
@@ -84,6 +93,7 @@ export async function setCompanyStatus(formData: FormData) {
   // Кабинет мастера: чтобы он увидел новое состояние сразу, без обновления
   revalidatePath('/dashboard')
   if (before?.slug) revalidatePath(`/company/${before.slug}`)
+  return {}
 }
 
 /** Подтвердить оплату продвижения — пока вручную, до подключения Payme и Click. */
@@ -172,13 +182,11 @@ export async function deleteUser(formData: FormData) {
  * Одобренную мастер волен сам прятать и показывать, а вот поменял
  * содержимое или фото — она вернётся сюда же на повторную проверку.
  */
-export async function setProductStatus(formData: FormData) {
+export async function decideProducts(ids: number[], status: string): Promise<{ error?: string }> {
   const { supabase } = await requireAdmin()
 
-  const id = Number(formData.get('id'))
-  const status = String(formData.get('status') ?? '')
-
-  if (!id || !['active', 'hidden', 'pending'].includes(status)) return
+  const clean = Array.isArray(ids) ? ids.filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, 50) : []
+  if (!clean.length || !['active', 'hidden', 'pending'].includes(status)) return { error: NOT_SAVED }
 
   const { data: saved, error } = await supabase
     .from('products')
@@ -190,13 +198,14 @@ export async function setProductStatus(formData: FormData) {
       moderated: status === 'active',
       updated_at: new Date().toISOString(),
     })
-    .eq('id', id)
+    .in('id', clean)
     .select('id')
-  if (error || !saved?.length) fail(formData, '/admin/approvals')
+  if (error || saved?.length !== clean.length) return { error: NOT_SAVED }
 
   revalidatePath('/admin/approvals')
   revalidatePath('/catalog')
   revalidatePath('/dashboard/products')
+  return {}
 }
 
 /** Ответ администратора: человек увидит его в чате на сайте. */
@@ -217,7 +226,7 @@ export async function replySupport(id: number, text: string): Promise<{ error?: 
   const userId = (data as { user_id?: string } | null)?.user_id
   if (userId) {
     const { data: company } = await supabase
-      .from('companies')
+      .from('companies_private')
       .select('telegram_chat_id')
       .eq('owner_user_id', userId)
       .not('telegram_chat_id', 'is', null)

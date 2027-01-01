@@ -1,0 +1,133 @@
+/*
+ * Жидкое стекло, три слоя.
+ *
+ * .surface — лист. Слегка прозрачный, со световой кромкой, но без размытия:
+ *            карточек на экране десятки, и размытие каждой тормозило бы телефон.
+ * .glass   — настоящее стекло с размытием. Для того, что висит над страницей:
+ *            шапка, меню, кнопки на фото, фильтры.
+ * .glass-sheet — плотное стекло окон, подсказок и уведомлений: за ним текст,
+ *            и читать поверх текста должно быть легко.
+ */
+@layer components {
+  .surface {
+    border-radius: var(--radius-3xl);
+    background: var(--sheet);
+    box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-rim-low), 0 0 0 1px var(--glass-edge), var(--sheet-shadow);
+  }
+  a.surface, button.surface { transition: translate var(--base) var(--ease-ios), box-shadow var(--base), background-color var(--base); }
+  a.surface:hover, button.surface:hover { background: var(--paper); translate: 0 -2px; }
+  a.surface:active, button.surface:active { translate: 0 0; }
+
+  .glass, .glass-sheet {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-3xl);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(185%);
+    backdrop-filter: blur(18px) saturate(185%);
+    box-shadow: 0 0 0 0.5px var(--glass-edge), var(--glass-shadow);
+  }
+  .glass-sheet {
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+  }
+  /* Блик по кромке: свет входит сверху слева и выходит снизу справа */
+  .glass::before, .glass-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1.2px;
+    background: linear-gradient(135deg, var(--glass-rim), var(--glass-rim-low) 30% 68%, var(--glass-rim));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  /* Утопленная дорожка: переключатели, счётчики, подложка поиска */
+  .well {
+    border-radius: var(--radius-2xl);
+    background: color-mix(in srgb, var(--sand) 62%, transparent);
+    box-shadow: inset 0 1px 2px rgb(20 28 51 / 0.07);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass, .glass-sheet { background: var(--glass-solid); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .glass-sheet { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .surface { background: var(--paper); }
+  }
+}
+
+/* ---------------------------------------------------------------
+   Капля-линза на главной (components/color-lens.tsx).
+   --x, --y — середина капли в пикселях, --d — её размер,
+   --sx, --sy — как она растянулась на ходу.
+   --------------------------------------------------------------- */
+.lens-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-4xl);
+  background: var(--sand);
+  container-type: size;
+  aspect-ratio: 3 / 2;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  --d: clamp(8.5rem, 42cqh, 15rem);
+}
+.lens-stage[data-held] { cursor: grabbing; }
+.lens-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* Цвет заливает всю картинку кругом от капли */
+.lens-flood { clip-path: circle(0 at var(--x) var(--y)); transition: clip-path 0.9s var(--ease-ios); }
+.lens-stage[data-flood] .lens-flood { clip-path: circle(150% at var(--x) var(--y)); }
+
+.lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d);
+  height: var(--d);
+  translate: calc(var(--x) - var(--d) / 2) calc(var(--y) - var(--d) / 2);
+  transform: rotate(var(--turn, 0deg)) scale(var(--sx, 1), var(--sy, 1));
+  border-radius: 50%;
+  box-shadow: 0 18px 40px -6px rgb(10 18 50 / 0.45), 0 3px 8px rgb(10 18 50 / 0.25);
+  transition: opacity 0.5s;
+  will-change: translate, transform;
+}
+.lens-stage[data-flood] .lens { opacity: 0.0; }
+.lens-view { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; }
+/* Картинка внутри капли лежит ровно там же, где снаружи, но увеличена вокруг её середины */
+.lens-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100cqw;
+  height: 100cqh;
+  transform-origin: var(--x) var(--y);
+  transform: translate(calc(var(--d) / 2 - var(--x)), calc(var(--d) / 2 - var(--y))) rotate(calc(var(--turn, 0deg) * -1)) scale(var(--zoom, 1.1));
+}
+/* У края стекло гнёт сильнее: ещё два слоя, видимые только кольцами */
+.lens-ring { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
+.lens-ring-1 { -webkit-mask-image: radial-gradient(closest-side, transparent 78%, #000 84%); mask-image: radial-gradient(closest-side, transparent 78%, #000 84%); --zoom: 1.28; }
+.lens-ring-2 { -webkit-mask-image: radial-gradient(closest-side, transparent 90%, #000 94%); mask-image: radial-gradient(closest-side, transparent 90%, #000 94%); --zoom: 0.72; }
+/* Блики: дуга сверху, отсвет снизу и тонкая кромка */
+.lens-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(42% 20% at 36% 13%, rgb(255 255 255 / 0.75), transparent 75%),
+    radial-gradient(36% 12% at 66% 92%, rgb(255 255 255 / 0.5), transparent 75%);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.75),
+    inset 0 6px 14px rgb(255 255 255 / 0.45),
+    inset 0 -10px 22px rgb(14 26 76 / 0.32);
+}
+.lens:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }

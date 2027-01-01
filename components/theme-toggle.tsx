@@ -1,54 +1,44 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { useDict } from '@/components/locale-provider'
+import { IconMoon, IconSun } from '@/components/ui-icons'
+import { IconButton } from '@/components/ui/button'
+import {
+  chooseTheme, paintTheme, readChoice, resolveTheme, subscribeTheme, type Theme, type ThemeChoice,
+} from '@/lib/theme'
 
-const COOKIE = 'theme'
+/** Что человек выбрал. На сервере известно только «светлое» или «тёмное». */
+export function useThemeChoice(server: Theme): ThemeChoice {
+  return useSyncExternalStore<ThemeChoice>(subscribeTheme, readChoice, () => server)
+}
 
-type Theme = 'dark' | 'light'
-
-/**
- * Переключатель тёмной и светлой темы. Работает мгновенно: тема ставится
- * на страницу сразу, а кука запоминает выбор на год — сервер при следующей
- * загрузке отдаст страницу уже в нужном цвете, без мигания.
- */
-export function ThemeToggle({ initial }: { initial: Theme }) {
-  const [theme, setTheme] = useState<Theme>(initial)
-
+/** Держит цвет страницы в согласии с выбором: после обновления и когда телефон сам перешёл на вечер */
+export function ThemeKeeper({ server }: { server: Theme }) {
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'light' ? '#ffffff' : '#0f0f0f')
-  }, [theme])
+    const paint = () => paintTheme(readChoice())
+    paint()
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    media.addEventListener('change', paint)
+    return () => media.removeEventListener('change', paint)
+  }, [server])
+  return null
+}
 
-  function toggle() {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next)
-    document.cookie = `${COOKIE}=${next};path=/;max-age=31536000;samesite=lax`
-  }
-
-  const light = theme === 'light'
+/** Кнопка в шапке: светлое или тёмное. Полный выбор — в настройках. */
+export function ThemeToggle({ initial, className }: { initial: Theme; className?: string }) {
+  const dict = useDict()
+  const dark = useSyncExternalStore(subscribeTheme, () => resolveTheme(readChoice()) === 'dark', () => initial === 'dark')
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={light ? 'Включить тёмную тему' : 'Включить светлую тему'}
-      title={light ? 'Тёмная тема' : 'Светлая тема'}
-      className="press flex size-8 items-center justify-center rounded-xl bg-sand text-text-muted transition-colors duration-200 hover:text-text"
+    <IconButton
+      look="quiet"
+      className={className}
+      label={dark ? dict.theme.toLight : dict.theme.toDark}
+      tip={false}
+      onClick={() => chooseTheme(dark ? 'light' : 'dark')}
     >
-      {light ? (
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.8}
-             strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.8}
-             strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-        </svg>
-      )}
-    </button>
+      {dark ? <IconSun /> : <IconMoon />}
+    </IconButton>
   )
 }

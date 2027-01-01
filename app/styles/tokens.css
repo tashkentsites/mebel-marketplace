@@ -1,0 +1,136 @@
+/* Светлая тема. Имена смысловые: --paper это «лист», а не «белый» */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --cream: #eef0f3;        /* фон страницы */
+  --paper: #ffffff;        /* лист: панель, карточка */
+  --sand: #dfe3e9;         /* утопленное: дорожка, подложка фото */
+  --ink: #ffffff;
+  --ink-deep: #141c33;
+
+  --accent: #21409a;       /* лазурь: только то, что нажимают */
+  --accent-deep: #19327c;
+  --accent-lip: #11245e;   /* нижний край синей кнопки */
+  --drop-tint: #c6d5ff;    /* капля внутри кнопки и надпись на ней */
+  --drop-tint-soft: #d5e0ff;
+  --drop-ink: #14265f;
+  --accent-soft: #dbe2f4;
+  --link: #21409a;         /* лазурь как цвет текста */
+
+  --line: #d5dae2;
+  --line-dark: #8a94a8;    /* рамка поля: контраст 3:1 к листу */
+
+  --text: #141c33;
+  --text-muted: #545d74;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: #c6d0ec;
+
+  --status-done: #22684a;
+  --status-process: #85540f;
+  --status-error: #b3261e;
+  --star: #d99400;
+
+  /* Стекло: заливка, плотная замена, блик сверху, край, тень */
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-lip: #c3cbdb;    /* край стеклянной кнопки */
+  --glass-strong: rgb(255 255 255 / 0.82);
+  --glass-solid: #f8f9fb;
+  --glass-rim: rgb(255 255 255 / 0.95);
+  --glass-rim-low: rgb(255 255 255 / 0.3);
+  --glass-edge: rgb(20 28 51 / 0.1);
+  --glass-shadow: 0 1px 2px rgb(20 28 51 / 0.06), 0 12px 32px -8px rgb(24 44 104 / 0.18);
+  --sheet: rgb(255 255 255 / 0.8);
+  --sheet-shadow: 0 1px 1px rgb(20 28 51 / 0.04), 0 8px 24px -14px rgb(24 44 104 / 0.2);
+  --glow-1: #d3ddf5;
+  --glow-2: #dde8f0;
+  --scrim: rgb(20 28 51 / 0.32);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --cream: #11151f;
+  --paper: #1a202d;
+  --sand: #262e3e;
+  --ink: #1a202d;
+  --ink-deep: #0c0f17;
+
+  --accent: #3f63cf;
+  --accent-deep: #3556b9;
+  --accent-lip: #233d8c;
+  --drop-tint-soft: #2c3b66;
+  --accent-soft: #253253;
+  --link: #a9bdf7;
+
+  --line: #313a4c;
+  --line-dark: #66728a;
+
+  --text: #edf0f6;
+  --text-muted: #a7b0c3;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: #c6d0ec;
+
+  --status-done: #8ccba9;
+  --status-process: #e0b366;
+  --status-error: #f0a19b;
+  --star: #f2b632;
+
+  --glass: rgb(32 40 57 / 0.6);
+  --glass-lip: #3d4a65;
+  --glass-strong: rgb(30 37 53 / 0.84);
+  --glass-solid: #222a3a;
+  --glass-rim: rgb(255 255 255 / 0.34);
+  --glass-rim-low: rgb(255 255 255 / 0.05);
+  --glass-edge: rgb(0 0 0 / 0.42);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -8px rgb(0 0 0 / 0.5);
+  --sheet: rgb(30 37 52 / 0.78);
+  --sheet-shadow: 0 1px 1px rgb(0 0 0 / 0.2), 0 10px 26px -14px rgb(0 0 0 / 0.6);
+  --glow-1: #1c2a52;
+  --glow-2: #17243a;
+  --scrim: rgb(4 7 14 / 0.58);
+}
+
+:root {
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: linear(0, 0.36 9%, 0.78 21%, 1.02 33%, 1.07 42%, 1.05 52%, 1 70%, 0.995 82%, 1);
+  --fast: 0.14s;
+  --base: 0.24s;
+  --slow: 0.42s;
+
+  /* Высота шапки: от неё отступают прилипающие панели */
+  --bar: 4.5rem;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-deep: var(--ink-deep);
+  --color-cream: var(--cream);
+  --color-sand: var(--sand);
+  --color-paper: var(--paper);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
+  --color-link: var(--link);
+  --color-line: var(--line);
+  --color-line-dark: var(--line-dark);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-on-dark: var(--text-on-dark);
+  --color-on-dark-muted: var(--text-on-dark-muted);
+  --color-status-done: var(--status-done);
+  --color-status-process: var(--status-process);
+  --color-status-error: var(--status-error);
+  --color-star: var(--star);
+
+  /* Чем крупнее предмет, тем круглее угол. Кнопки всегда полностью круглые */
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
+
+  --font-display: var(--font-sofia-condensed);
+  --font-sans: var(--font-sofia);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+}

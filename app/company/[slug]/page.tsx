@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ContactButtons } from '@/components/contact-buttons'
-import { ProductCard } from '@/components/product-card'
+import { ProductCard, ProductGrid } from '@/components/product-card'
+import { ReviewList } from '@/components/reviews'
 import { RequestForm } from '@/components/request-form'
 import { ShareButton } from '@/components/share-button'
 import { WorksGallery, type Work } from '@/components/works-gallery'
@@ -159,175 +160,106 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   await bumpViews('company', company.id)
   const { reviews, own, signedIn, isOwner } = await getReviews(company.id)
 
+  const cover = company.cover_url ?? works[0]?.url
+
   return (
-    <>
-      {/* Шапка мастерской: стена фасадов, на ней вывеска-логотип */}
-      <div className="facade h-24 sm:h-36" aria-hidden />
-      <div className="border-b border-line bg-paper">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-10 sm:flex-row sm:items-start">
-          <div className="-mt-12 size-28 shrink-0 overflow-hidden rounded-[var(--radius)] border-4 border-paper bg-cream sm:-mt-14 sm:size-36">
-            {company.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={company.logo_url} alt={company.name} className="h-full w-full object-cover" />
-            ) : (
-              <div className="front display flex h-full items-center justify-center text-5xl text-white">
-                {company.name.charAt(0)}
+    <div className="page py-5 sm:py-8">
+      {/* Шапка мастерской: своя же работа вместо узора, поверх неё стеклянная вывеска */}
+      <header>
+        <div className="relative h-48 overflow-hidden rounded-4xl bg-accent-soft sm:h-80">
+          {cover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cover} alt="" className="h-full w-full object-cover" />
+          )}
+        </div>
+
+        <div className="glass mx-2 -mt-16 p-5 sm:mx-8 sm:-mt-24 sm:p-8">
+          <div className="flex flex-col gap-x-7 gap-y-5 sm:flex-row sm:items-start">
+            <span className="avatar display size-20 rounded-3xl! text-4xl sm:size-28 sm:text-6xl">
+              {company.logo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={company.logo_url} alt="" />
+              ) : (
+                company.name.charAt(0)
+              )}
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+                <h1 className="display text-4xl text-text sm:text-5xl">{company.name}</h1>
+                <Stars value={Number(company.rating_avg)} count={company.rating_count} emptyLabel={dict.reviews.none} size="large" className="sm:mt-3" />
               </div>
-            )}
-          </div>
 
-          <div className="min-w-0 flex-1 sm:pt-6">
-            <h1 className="display text-3xl leading-tight text-text sm:text-4xl">{company.name}</h1>
-
-            <div className="eyebrow mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-              {company.work_type && <span>{dict.workTypes[company.work_type]}</span>}
-              {company.district && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-text-muted">
                 <span>
-                  · {districtIn(dict, company.district)} {dict.companies.district}
+                  {[
+                    company.work_type && dict.workTypes[company.work_type],
+                    company.district && `${districtIn(dict, company.district)} ${dict.companies.district}`,
+                    company.address,
+                  ].filter(Boolean).join(', ')}
                 </span>
+                {company.phone_verified && <span className="badge badge-done">{dict.company.phoneVerified}</span>}
+              </div>
+
+              {company.description && (
+                <p className="mt-4 max-w-prose whitespace-pre-line text-text [overflow-wrap:anywhere]">{company.description}</p>
               )}
-              {company.phone_verified && (
-                <span className="rounded-[var(--radius)] border border-status-done px-2 py-0.5 text-status-done">
-                  {dict.company.phoneVerified}
-                </span>
-              )}
-            </div>
 
-            <Stars
-              value={Number(company.rating_avg)}
-              count={company.rating_count}
-              emptyLabel={dict.reviews.none}
-              size="large"
-              className="mt-3"
-            />
-
-            {company.description && (
-              <p className="mt-5 max-w-2xl leading-relaxed text-text-muted">
-                {company.description}
-              </p>
-            )}
-
-            {company.address && (
-              <p className="mt-3 text-sm text-text-muted">
-                {dict.company.address}: {company.address}
-              </p>
-            )}
-
-            {/* Позвонить или написать — в Ташкенте пользуются и тем, и другим */}
-            <div className="mt-7">
-              <ContactButtons
-                dict={dict}
-                companyId={company.id}
-                hasPhone={company.has_phone}
-                telegram={company.telegram}
-                instagram={company.instagram}
-              />
-            </div>
-
-            {/* Не дозвонились — можно оставить заявку, мастер перезвонит */}
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <RequestForm companyId={company.id} />
-              <ShareButton title={company.name} />
+              {/* Позвонить или написать: в Ташкенте пользуются и тем, и другим */}
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                <ContactButtons
+                  dict={dict}
+                  companyId={company.id}
+                  hasPhone={company.has_phone}
+                  telegram={company.telegram}
+                  instagram={company.instagram}
+                />
+                <RequestForm companyId={company.id} />
+                <ShareButton title={company.name} />
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-12">
-        <h2 className="display mb-8 text-2xl">
-          {dict.company.works}{' '}
-          {works.length > 0 && <span className="text-text-muted">({works.length})</span>}
-        </h2>
-
+      <section className="mt-14">
+        <h2 className="display mb-6 text-4xl text-text">{dict.company.works}</h2>
         {works.length > 0 ? (
           <WorksGallery works={works} />
         ) : products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} favorite={favorites.has(product.id)} />
-            ))}
-          </div>
+          <ProductGrid count={products.length}>
+            {products.map((product) => <ProductCard key={product.id} product={product} favorite={favorites.has(product.id)} />)}
+          </ProductGrid>
         ) : (
-          <p className="rounded-[var(--radius)] border border-dashed border-line bg-paper p-12 text-center text-text-muted">
-            {dict.company.noWorks}
-          </p>
+          <p className="surface px-6 py-10 text-text-muted">{dict.company.noWorks}</p>
         )}
+      </section>
 
-        {works.length > 0 && (
-          <>
-            <h2 className="display mb-8 mt-14 text-2xl">{dict.company.canOrder}</h2>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} favorite={favorites.has(product.id)} />
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* Отзывы — то, на что покупатель смотрит перед звонком */}
-        <section className="mt-14">
-          <h2 id="otzyvy" className="display mb-8 scroll-mt-20 text-2xl">
-            {dict.reviews.sectionTitle}{' '}
-            {company.rating_count > 0 && (
-              <span className="text-text-muted">({company.rating_count})</span>
-            )}
-          </h2>
-
-          <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-            <div>
-              {reviews.length === 0 ? (
-                <p className="rounded-3xl border border-dashed border-line bg-paper p-8 text-center text-text-muted">
-                  {dict.reviews.empty}
-                </p>
-              ) : (
-                <ul className="space-y-3">
-                  {reviews.map((review) => (
-                    <li key={review.id} className="rounded-3xl bg-paper p-5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-text">{review.author_name ?? 'Покупатель'}</span>
-                        <span className="text-xs text-text-muted">
-                          {new Date(review.created_at).toLocaleDateString('ru-RU', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                          })}
-                        </span>
-                      </div>
-                      <Stars value={review.rating} count={1} className="mt-2 [&>span:last-child]:hidden" />
-                      {review.text && (
-                        <p className="mt-3 leading-relaxed text-text-muted">{review.text}</p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div>
-              {isOwner ? (
-                <p className="rounded-3xl bg-sand p-5 text-sm leading-relaxed text-text-muted">
-                  {dict.reviews.ownCompany}
-                </p>
-              ) : signedIn ? (
-                <ReviewForm companyId={company.id} initial={own} />
-              ) : (
-                <Link
-                  href={`/auth?role=buyer&next=/company/${company.slug ?? company.id}`}
-                  className="press block rounded-3xl bg-accent p-5 text-center font-semibold text-white transition-colors hover:bg-accent-deep"
-                >
-                  {dict.reviews.signInToReview}
-                </Link>
-              )}
-            </div>
-          </div>
+      {works.length > 0 && products.length > 0 && (
+        <section className="mt-16">
+          <h2 className="display mb-6 text-4xl text-text">{dict.company.canOrder}</h2>
+          <ProductGrid count={products.length}>
+            {products.map((product) => <ProductCard key={product.id} product={product} favorite={favorites.has(product.id)} />)}
+          </ProductGrid>
         </section>
+      )}
 
-        <div className="mt-12">
-          <Link href="/catalog" className="font-semibold text-accent-deep hover:underline">
-            {dict.company.backToCatalog}
-          </Link>
+      {/* Отзывы: на них покупатель смотрит перед звонком */}
+      <section id="otzyvy" className="mt-16">
+        <h2 className="display mb-6 text-4xl text-text">{dict.reviews.sectionTitle}</h2>
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_24rem]">
+          <ReviewList dict={dict} reviews={reviews} />
+          {isOwner ? (
+            <p className="note">{dict.reviews.ownCompany}</p>
+          ) : signedIn ? (
+            <ReviewForm companyId={company.id} initial={own} />
+          ) : (
+            <Link href={`/auth?role=buyer&next=/company/${company.slug ?? company.id}`} prefetch={false} className="btn btn-glass btn-lg w-full">
+              {dict.reviews.signInToReview}
+            </Link>
+          )}
         </div>
-      </div>
-    </>
+      </section>
+    </div>
   )
 }

@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 /** Логотип Google — фирменные цвета, иначе кнопка выглядит подделкой. */
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+    <svg viewBox="0 0 24 24" className="plain size-5" aria-hidden>
       <path
         fill="#4285F4"
         d="M23.06 12.25c0-.85-.08-1.67-.22-2.45H12v4.64h6.2a5.3 5.3 0 0 1-2.3 3.48v2.89h3.72c2.17-2 3.44-4.95 3.44-8.56Z"
@@ -85,7 +85,7 @@ export function OAuthButtons({
   return (
     <div>
       {!solo && (
-        <div className="mb-4 flex items-center gap-3 text-xs uppercase tracking-widest text-text-muted">
+        <div className="mb-4 flex items-center gap-3 text-[0.9375rem] text-text-muted">
           <span className="h-px flex-1 bg-line" />
           {dict.auth.or}
           <span className="h-px flex-1 bg-line" />
@@ -96,9 +96,7 @@ export function OAuthButtons({
         type="button"
         onClick={signInWithGoogle}
         disabled={busy}
-        className={`flex w-full items-center justify-center gap-3 border border-line px-5 font-medium transition-colors hover:border-accent disabled:opacity-60 ${
-          solo ? 'rounded-2xl py-3.5' : 'py-2.5'
-        }`}
+        className="btn btn-glass btn-lg w-full"
       >
         <GoogleMark />
         {busy ? dict.auth.googleOpening : dict.auth.google}
@@ -111,18 +109,18 @@ export function OAuthButtons({
         когда будет вписывать имя и телефон, но узнать о нём должен
         до того, как нажмёт, а не после.
       */}
-      <p className="mt-3 text-center text-xs leading-relaxed text-text-muted">
+      <p className="mt-3 text-center text-[0.9375rem] text-text-muted">
         {dict.auth.oauthTerms}{' '}
-        <Link href="/terms" target="_blank" className="underline hover:text-text">
+        <Link href="/terms" target="_blank" className="link">
           {dict.auth.termsLink}
         </Link>{' '}
         {dict.auth.termsAnd}{' '}
-        <Link href="/privacy" target="_blank" className="underline hover:text-text">
+        <Link href="/privacy" target="_blank" className="link">
           {dict.auth.privacyLink}
         </Link>
       </p>
 
-      {error && <p className="mt-3 text-sm text-status-error">{error}</p>}
+      {error && <p role="alert" className="note note-error mt-3">{error}</p>}
     </div>
   )
 }

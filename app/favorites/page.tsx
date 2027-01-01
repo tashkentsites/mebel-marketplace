@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { FurniturePicture } from '@/components/furniture-picture'
-import { ProductCard } from '@/components/product-card'
+import { ProductCard, ProductGrid } from '@/components/product-card'
+import { EmptyState } from '@/components/ui/states'
+import { getDictionary } from '@/lib/locale'
 import { createClient } from '@/lib/supabase/server'
 import { requireUser } from '@/lib/session'
 import type { ProductCard as ProductCardType } from '@/lib/types'
@@ -10,6 +12,7 @@ export const metadata = { title: 'Любимое' }
 /** Мебель, которую человек отметил сердечком. Живёт в аккаунте. */
 export default async function FavoritesPage() {
   const supabase = await createClient()
+  const dict = await getDictionary()
 
   const user = await requireUser('/auth?role=buyer&next=/favorites')
 
@@ -33,28 +36,20 @@ export default async function FavoritesPage() {
     .filter(Boolean) as ProductCardType[]).filter((p) => p.status === 'active')
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <h1 className="display mb-5 text-xl text-text">Любимое</h1>
+    <div className="page py-8 sm:py-12">
+      <h1 className="display mb-8 text-5xl text-text sm:text-6xl">{dict.nav.favorites}</h1>
 
       {products.length === 0 ? (
-        <div className="rounded-3xl bg-paper p-10 text-center">
-          <FurniturePicture slug="bedroom-living" className="mx-auto h-auto w-full max-w-sm" />
-          <p className="mt-5 text-text-muted">
-            Здесь будет мебель, которую вы отметили сердечком.
-          </p>
-          <Link
-            href="/catalog"
-            className="press mt-5 inline-block rounded-xl bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-deep"
-          >
-            Смотреть каталог
-          </Link>
-        </div>
+        <EmptyState
+          title={dict.nav.favoritesEmpty}
+          picture={<FurniturePicture slug="bedroom-living" className="mb-7 h-auto w-full max-w-xs rounded-3xl" />}
+        >
+          <Link href="/catalog" prefetch={false} className="btn btn-primary">{dict.home.readyLink}</Link>
+        </EmptyState>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} favorite />
-          ))}
-        </div>
+        <ProductGrid count={products.length}>
+          {products.map((product) => <ProductCard key={product.id} product={product} favorite />)}
+        </ProductGrid>
       )}
     </div>
   )

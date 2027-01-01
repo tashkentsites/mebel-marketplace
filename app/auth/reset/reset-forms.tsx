@@ -8,16 +8,8 @@ import { PasswordInput } from '@/components/password-input'
 const EMPTY: ResetState = {}
 
 function Notice({ state }: { state: ResetState }) {
-  if (state.error) {
-    return (
-      <p className="rounded-xl mt-4 border border-[#b91c1c]/40 bg-[#b91c1c]/15 px-3 py-2 text-sm text-status-error">
-        {state.error}
-      </p>
-    )
-  }
-  if (state.message) {
-    return <p className="rounded-xl mt-4 border border-line bg-cream px-3 py-2 text-sm">{state.message}</p>
-  }
+  if (state.error) return <p role="alert" className="note note-error mt-4">{state.error}</p>
+  if (state.message) return <p role="status" className="note note-done mt-4">{state.message}</p>
   return null
 }
 
@@ -26,17 +18,15 @@ export function RequestResetForm() {
   const [state, action, pending] = useActionState(requestReset, EMPTY)
 
   return (
-    <form action={action} className="rounded-[var(--radius)] border border-line bg-paper p-8">
+    <form action={action} className="surface p-5 sm:p-7">
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          Почта, на которую регистрировались
-        </span>
+        <span className="label">Почта, на которую регистрировались</span>
         <input
           name="email"
           type="email"
           required
           placeholder="mebel@mail.uz"
-          className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none transition-colors focus:border-accent"
+          className="field"
         />
       </label>
 
@@ -45,14 +35,15 @@ export function RequestResetForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-xl mt-6 w-full bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60"
+        aria-busy={pending || undefined}
+        className="btn btn-primary btn-lg mt-6 w-full"
       >
-        {pending ? 'Отправляем…' : 'Прислать ссылку'}
+        Прислать ссылку
       </button>
 
-      <p className="mt-4 text-center text-sm">
-        <Link href="/auth" className="text-accent-deep hover:underline">
-          Вспомнил пароль — войти
+      <p className="mt-3 text-center">
+        <Link href="/auth" className="link inline-flex min-h-11 items-center">
+          Войти с паролем
         </Link>
       </p>
     </form>
@@ -65,11 +56,11 @@ export function NewPasswordForm() {
 
   if (state.message) {
     return (
-      <div className="rounded-[var(--radius)] border border-line bg-paper p-8 text-center">
+      <div className="surface p-5 sm:p-7 text-center">
         <p>{state.message}</p>
         <Link
           href="/auth"
-          className="rounded-xl mt-6 inline-block bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-deep"
+          className="btn btn-primary mt-6"
         >
           Войти
         </Link>
@@ -78,25 +69,21 @@ export function NewPasswordForm() {
   }
 
   return (
-    <form action={action} className="rounded-[var(--radius)] border border-line bg-paper p-8">
+    <form action={action} className="surface p-5 sm:p-7">
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          Новый пароль
-        </span>
+        <span className="label">Новый пароль</span>
         <PasswordInput
           autoComplete="new-password"
-          className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none transition-colors focus:border-accent"
+          className="field"
         />
       </label>
 
       <label className="mt-4 block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          Ещё раз
-        </span>
+        <span className="label">Ещё раз</span>
         <PasswordInput
           name="repeat"
           autoComplete="new-password"
-          className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none transition-colors focus:border-accent"
+          className="field"
         />
       </label>
 
@@ -105,9 +92,10 @@ export function NewPasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-xl mt-6 w-full bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60"
+        aria-busy={pending || undefined}
+        className="btn btn-primary btn-lg mt-6 w-full"
       >
-        {pending ? 'Сохраняем…' : 'Сохранить пароль'}
+        Сохранить пароль
       </button>
     </form>
   )

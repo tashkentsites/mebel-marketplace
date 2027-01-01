@@ -49,7 +49,8 @@ export function PhoneReveal({
           else setMissing(true)
         })
       }
-      className={`${className} ${pending ? 'opacity-70' : ''} ${missing ? 'cursor-default' : ''}`}
+      aria-busy={pending || undefined}
+      className={className}
     >
       {icon}
       {missing ? labelMissing : labelShow}

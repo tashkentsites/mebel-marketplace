@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useSyncExternalStore } from 'react'
+import { IconClose } from '@/components/ui-icons'
+import { isWorkspace } from '@/lib/workspace'
 import { useDict } from '@/components/locale-provider'
 
 const SEEN_KEY = 'mebel-news-seen'
@@ -50,24 +52,17 @@ export function NewsBar({ id, title }: { id: number; title: string }) {
     if (onNews) markSeen(id)
   }, [onNews, id])
 
-  if (onNews || seen >= id) return null
+  if (onNews || seen >= id || pathname.startsWith('/admin')) return null
 
   return (
-    <div className="bg-oak text-oak-ink">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 pl-4 pr-1.5">
-        <Link href="/news" prefetch={false} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sm">
-          <span className="truncate font-semibold">{title}</span>
-          <span className="shrink-0 underline underline-offset-4">{dict.news.read}</span>
+    <div className={isWorkspace(pathname) ? 'news-strip mx-auto w-full max-w-[100rem] px-4 pt-3 sm:px-6 lg:pl-4' : 'page pt-3'}>
+      <div className="glass flex items-center gap-3 rounded-full! pl-5 pr-1">
+        <Link href="/news" prefetch={false} className="press flex min-h-12 min-w-0 flex-1 items-center gap-3">
+          <span className="truncate font-semibold text-text">{title}</span>
+          <span className="link shrink-0">{dict.news.read}</span>
         </Link>
-        <button
-          type="button"
-          onClick={() => markSeen(id)}
-          aria-label={dict.news.close}
-          className="press flex size-11 shrink-0 items-center justify-center"
-        >
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
-            <path d="M5 5l14 14M19 5 5 19" />
-          </svg>
+        <button type="button" onClick={() => markSeen(id)} aria-label={dict.news.close} className="btn btn-quiet btn-icon">
+          <IconClose />
         </button>
       </div>
     </div>

@@ -34,13 +34,11 @@ export function ImageUpload({
 
   return (
     <div>
-      <span className="mb-2 block text-sm font-semibold text-text-muted">
-        {label}
-      </span>
+      <span className="label">{label}</span>
 
       <div className="flex items-start gap-4">
         <div
-          className={`shrink-0 overflow-hidden rounded-2xl border border-line bg-cream ${
+          className={`shrink-0 overflow-hidden rounded-3xl bg-sand ${
             shape === 'wide' ? 'h-24 w-40' : 'size-24'
           }`}
         >
@@ -48,14 +46,14 @@ export function ImageUpload({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full items-center justify-center text-xs text-text-muted">
+            <div className="flex h-full items-center justify-center text-[0.9375rem] text-text-muted">
               Пусто
             </div>
           )}
         </div>
 
         <div className="flex flex-col items-start gap-2">
-          <label className="press inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep">
+          <label className="btn btn-glass cursor-pointer">
             {shown ? 'Заменить фото' : 'Загрузить фото'}
             <input
               type="file"
@@ -83,20 +81,20 @@ export function ImageUpload({
             <button
               type="button"
               onClick={() => onChange(null)}
-              className="text-sm text-text-muted transition-colors hover:text-status-error"
+              className="btn btn-danger btn-sm"
             >
               Удалить
             </button>
           )}
 
-          <span className="text-xs text-text-muted">
+          <span className="text-[0.9375rem] text-text-muted">
             JPG или PNG, до {MAX_MB} МБ.
             {preview && ' Загрузится при нажатии «Сохранить».'}
           </span>
         </div>
       </div>
 
-      {error && <p className="mt-2 text-sm text-status-error">{error}</p>}
+      {error && <p role="alert" className="note note-error mt-2">{error}</p>}
     </div>
   )
 }

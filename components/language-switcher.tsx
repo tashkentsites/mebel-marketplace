@@ -3,15 +3,9 @@
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 import { useDict } from '@/components/locale-provider'
-import { LOCALE_COOKIE, LOCALES } from '@/lib/i18n'
+import { LOCALE_COOKIE } from '@/lib/i18n'
 
-const LABELS: Record<string, string> = { ru: 'Рус', uz: "O'zb" }
-
-/**
- * Переключатель языка. Язык храним в куке на год: адреса страниц
- * не меняются, ссылками можно делиться, и человек попадает на свой язык.
- */
-export function LanguageSwitcher({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+export function useLanguage() {
   const dict = useDict()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -20,30 +14,28 @@ export function LanguageSwitcher({ tone = 'dark' }: { tone?: 'dark' | 'light' })
     document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=31536000;samesite=lax`
     startTransition(() => router.refresh())
   }
+  return { code: dict.code, choose, pending }
+}
+
+/**
+ * Язык. Храним в куке на год: адреса страниц не меняются, ссылками можно
+ * делиться. Языка два, поэтому это одна кнопка: на ней написан тот, на
+ * который она переключит.
+ */
+export function LanguageSwitcher() {
+  const { code, choose, pending } = useLanguage()
+  const uz = code === 'uz'
 
   return (
-    <div
-      className={`flex items-center gap-0.5 rounded-xl p-0.5 ${
-        tone === 'dark' ? 'bg-sand' : 'bg-cream'
-      } ${pending ? 'opacity-60' : ''}`}
+    <button
+      type="button"
+      lang={uz ? 'ru' : 'uz'}
+      aria-label={uz ? 'Переключить на русский' : "O'zbek tiliga o'tish"}
+      aria-busy={pending || undefined}
+      onClick={() => choose(uz ? 'ru' : 'uz')}
+      className="btn btn-quiet btn-icon text-[0.9375rem]!"
     >
-      {LOCALES.map((locale) => {
-        const active = dict.code === locale
-
-        return (
-          <button
-            key={locale}
-            type="button"
-            onClick={() => choose(locale)}
-            aria-pressed={active}
-            className={`rounded-[6px] px-2.5 py-1 text-xs font-semibold transition-colors duration-200 ${
-              active ? 'bg-accent text-white' : 'text-text-muted hover:text-text'
-            }`}
-          >
-            {LABELS[locale]}
-          </button>
-        )
-      })}
-    </div>
+      {uz ? 'Рус' : "O'z"}
+    </button>
   )
 }

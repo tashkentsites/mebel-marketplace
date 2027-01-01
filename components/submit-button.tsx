@@ -3,16 +3,16 @@
 import { useFormStatus } from 'react-dom'
 
 /**
- * Кнопка отправки, которая сразу показывает, что нажатие принято.
- * Пока форма уходит на сервер, кнопка гаснет и не даёт нажать второй раз —
+ * Кнопка отправки формы. Пока форма уходит, не даёт нажать второй раз:
  * иначе человек жмёт «Одобрить» трижды и не понимает, сработало ли.
  */
 export function SubmitButton({
   children,
   pendingLabel,
-  className = '',
+  className = 'btn btn-primary',
 }: {
   children: React.ReactNode
+  /** Слово вместо кольца, когда ждать дольше секунды: «Загружаем…» */
   pendingLabel?: string
   className?: string
 }) {
@@ -22,9 +22,10 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className={`press transition-opacity duration-200 disabled:cursor-wait disabled:opacity-60 ${className}`}
+      aria-busy={(pending && !pendingLabel) || undefined}
+      className={className}
     >
-      {pending ? (pendingLabel ?? '…') : children}
+      {pending && pendingLabel ? pendingLabel : children}
     </button>
   )
 }

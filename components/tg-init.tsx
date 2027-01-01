@@ -1,7 +1,6 @@
 'use client'
 
 import Script from 'next/script'
-import { useEffect } from 'react'
 
 type WebApp = {
   ready: () => void
@@ -15,25 +14,15 @@ type WebApp = {
  * тему — если у человека Telegram тёмный, приложение открывается тёмным,
  * а не слепит белым.
  */
+function start() {
+  const app = (window as unknown as { Telegram?: { WebApp?: WebApp } }).Telegram?.WebApp
+  if (!app) return
+  app.ready()
+  app.expand()
+  if (app.colorScheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark')
+}
+
+/** Скрипт Telegram: как только загрузился, готовим окно */
 export function TgInit() {
-  useEffect(() => {
-    const start = () => {
-      const app = (window as unknown as { Telegram?: { WebApp?: WebApp } }).Telegram?.WebApp
-      if (!app) return
-
-      app.ready()
-      app.expand()
-
-      if (app.colorScheme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark')
-      }
-    }
-
-    start()
-    // Скрипт Telegram мог ещё не догрузиться — пробуем ещё раз чуть позже
-    const again = setTimeout(start, 400)
-    return () => clearTimeout(again)
-  }, [])
-
-  return <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
+  return <Script src="https://telegram.org/js/telegram-web-app.js" onReady={start} />
 }

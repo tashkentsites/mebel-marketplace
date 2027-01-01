@@ -20,12 +20,7 @@ export function AdminNotice() {
   if (!error && !done) return null
 
   return (
-    <p
-      role="status"
-      className={`mb-6 rounded-xl px-4 py-3 text-sm ${
-        error ? 'bg-status-error/15 text-status-error' : 'bg-status-done/15 text-status-done'
-      }`}
-    >
+    <p role={error ? 'alert' : 'status'} className={`note mb-6 ${error ? 'note-error' : 'note-done'}`}>
       {error ?? done}
     </p>
   )

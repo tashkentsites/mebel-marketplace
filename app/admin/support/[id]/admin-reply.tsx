@@ -44,23 +44,23 @@ export function AdminReply({ id, count }: { id: number; count: number }) {
       }}
       className="scroll-mb-24 border-t border-line p-4 sm:p-5"
     >
-      {error && <p role="alert" className="mb-3 text-sm text-status-error">{error}</p>}
+      {error && <p role="alert" className="note note-error mb-3">{error}</p>}
       <textarea
         value={text}
         onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) event.currentTarget.form?.requestSubmit()
+        }}
         rows={3}
         maxLength={4000}
         aria-label="Ваш ответ"
-        placeholder="Ваш ответ…"
-        className="w-full rounded-xl bg-sand px-4 py-3 text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-accent"
+        placeholder="Ваш ответ"
+        className="field"
       />
-      <button
-        type="submit"
-        disabled={pending || !text.trim()}
-        className="press mt-2 w-full rounded-xl bg-accent px-6 py-3 font-semibold text-white hover:bg-accent-deep disabled:opacity-60 sm:w-auto"
-      >
-        {pending ? 'Отправляем…' : 'Ответить'}
-      </button>
+      <div className="mt-3 flex items-center gap-4">
+        <button type="submit" disabled={pending || !text.trim()} aria-busy={pending || undefined} className="btn btn-primary max-sm:w-full">Ответить</button>
+        <span className="flex items-center gap-1.5 text-[0.9375rem] text-text-muted max-lg:hidden"><kbd className="kbd">Ctrl</kbd><kbd className="kbd">Enter</kbd></span>
+      </div>
     </form>
   )
 }

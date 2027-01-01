@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ScreenTitle } from '@/components/ui/states'
 import { createClient, currentUser } from '@/lib/supabase/server'
 import { SupportChat } from './support-chat'
 
@@ -20,28 +21,17 @@ export default async function SupportPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 pb-10">
-      <h1 className="display text-2xl text-text">Поддержка</h1>
-      <p className="mt-2 text-sm leading-relaxed text-text-muted">
-        Помощник знает, как устроен сайт, и отвечает сразу. Не справится — позовёте
-        администратора, и он ответит прямо здесь. Переписку он видит целиком.
-      </p>
+    <div className="page max-w-3xl! py-6 sm:py-10">
+      <ScreenTitle title="Поддержка" text="Помощник знает, как устроен сайт, и отвечает сразу. Не справится, позовёте администратора: он ответит прямо здесь и увидит всю переписку.">
+        {isAdmin && <Link href="/admin/support" prefetch={false} className="btn btn-primary">Переписка людей</Link>}
+      </ScreenTitle>
 
-      {isAdmin && (
-        <Link
-          href="/admin/support"
-          className="press mt-5 block rounded-2xl bg-accent px-5 py-3.5 text-center font-semibold text-white hover:bg-accent-deep"
-        >
-          Открыть переписку людей
-        </Link>
-      )}
-
-      <div className="mt-5">
+      <div>
         <SupportChat signedInContact={user?.email ?? null} />
       </div>
 
-      <p className="mt-4 text-xs leading-relaxed text-text-muted">
-        Мы никогда не просим пароль, код из СМС и номер карты — ни здесь, ни в Telegram.
+      <p className="hint mt-4">
+        Мы никогда не просим пароль, код из СМС и номер карты, ни здесь, ни в Telegram.
       </p>
     </div>
   )

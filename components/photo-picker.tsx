@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { IconPhotos } from '@/components/ui-icons'
+import { IconChevron, IconPhotos, IconTrash } from '@/components/ui-icons'
 
 const MAX_MB = 5
 
@@ -41,11 +41,11 @@ export function PhotoPicker({
         file.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)
 
       if (!looksLikeImage) {
-        setError(`«${file.name}» — не фотография`)
+        setError(`«${file.name}» не похож на фотографию`)
         continue
       }
       if (file.size > MAX_MB * 1024 * 1024) {
-        setError(`«${file.name}» больше ${MAX_MB} МБ — выберите фото полегче`)
+        setError(`«${file.name}» больше ${MAX_MB} МБ, выберите фото полегче`)
         continue
       }
 
@@ -88,51 +88,49 @@ export function PhotoPicker({
 
   return (
     <div>
-      <span className="mb-2 block text-sm font-semibold text-text-muted">
-        Фото работы
-      </span>
+      <span className="label">Фото работы</span>
 
       {(saved.length > 0 || pickedCount > 0) && (
-        <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {saved.map((url, index) => (
-            <div key={url} className="relative overflow-hidden rounded-2xl border border-line bg-cream">
+            <div key={url} className="surface relative overflow-hidden">
               <div className="aspect-square overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="" className="h-full w-full object-cover" />
               </div>
 
               {index === 0 && (
-                <span className="absolute left-0 top-0 rounded-br-xl bg-accent px-2 py-0.5 text-xs font-semibold text-white">
+                <span className="badge badge-solid absolute left-2 top-2">
                   Обложка
                 </span>
               )}
 
-              <div className="flex border-t border-line text-xs">
+              <div className="flex justify-between p-1">
                 <button
                   type="button"
                   onClick={() => moveSaved(index, -1)}
                   disabled={index === 0}
                   aria-label="Левее"
-                  className="flex-1 py-1.5 transition-colors hover:bg-sand disabled:opacity-30"
+                  className="btn btn-quiet btn-icon"
                 >
-                  ←
+                  <IconChevron className="size-5 rotate-180" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onChangeSaved(saved.filter((u) => u !== url))}
                   aria-label="Удалить фото"
-                  className="flex-1 border-x border-line py-1.5 transition-colors hover:bg-status-error/15 hover:text-status-error"
+                  className="btn btn-quiet btn-icon"
                 >
-                  ✕
+                  <IconTrash />
                 </button>
                 <button
                   type="button"
                   onClick={() => moveSaved(index, 1)}
                   disabled={index === saved.length - 1}
                   aria-label="Правее"
-                  className="flex-1 py-1.5 transition-colors hover:bg-sand disabled:opacity-30"
+                  className="btn btn-quiet btn-icon"
                 >
-                  →
+                  <IconChevron className="size-5" />
                 </button>
               </div>
             </div>
@@ -142,14 +140,14 @@ export function PhotoPicker({
             batch.previews.map((preview, index) => (
               <div
                 key={preview}
-                className="relative overflow-hidden rounded-2xl border border-accent bg-cream"
+                className="surface relative overflow-hidden"
               >
                 <div className="aspect-square overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={preview} alt="" className="h-full w-full object-cover" />
                 </div>
 
-                <span className="absolute left-0 top-0 rounded-br-xl bg-accent px-2 py-0.5 text-xs font-semibold text-white">
+                <span className="badge badge-solid absolute left-2 top-2">
                   Новое
                 </span>
 
@@ -157,9 +155,9 @@ export function PhotoPicker({
                   <button
                     type="button"
                     onClick={() => dropBatch(batch.id)}
-                    className="block w-full border-t border-line py-1.5 text-xs transition-colors hover:bg-status-error/15 hover:text-status-error"
+                    className="btn btn-quiet btn-sm m-1 w-[calc(100%-0.5rem)]"
                   >
-                    ✕ убрать
+                    Убрать
                   </button>
                 )}
               </div>
@@ -178,11 +176,7 @@ export function PhotoPicker({
         return (
           <label
             key={slotId}
-            className={`press mr-2 inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors ${
-              filled
-                ? 'hidden'
-                : 'bg-accent text-white hover:bg-accent-deep'
-            }`}
+            className={`btn btn-glass cursor-pointer ${filled ? 'hidden!' : ''}`}
           >
             <IconPhotos className="size-5" />
             {saved.length > 0 || pickedCount > 0 ? 'Добавить ещё' : 'Добавить фото'}
@@ -200,12 +194,12 @@ export function PhotoPicker({
         )
       })}
 
-      <p className="mt-2 text-xs leading-relaxed text-text-muted">
+      <p className="hint">
         Каждое фото до {MAX_MB} МБ. Первое станет обложкой в каталоге.
         {pickedCount > 0 && ' Новые загрузятся, когда нажмёте «Сохранить».'}
       </p>
 
-      {error && <p className="mt-2 text-sm text-status-error">{error}</p>}
+      {error && <p role="alert" className="note note-error mt-2">{error}</p>}
     </div>
   )
 }

@@ -30,7 +30,7 @@ async function sendBatch(id: number) {
   if (!item) return false
 
   const { data: companies } = await supabase
-    .from('companies')
+    .from('companies_private')
     .select('id, telegram_chat_id')
     .not('telegram_chat_id', 'is', null)
     .gt('id', item.tg_cursor ?? 0)
