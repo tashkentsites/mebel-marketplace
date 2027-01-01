@@ -11,6 +11,10 @@
 
   --accent: #21409a;       /* лазурь: только то, что нажимают */
   --accent-deep: #19327c;
+  --accent-lip: #11245e;   /* нижний край синей кнопки */
+  --drop-tint: #c6d5ff;    /* капля внутри кнопки и надпись на ней */
+  --drop-tint-soft: #d5e0ff;
+  --drop-ink: #14265f;
   --accent-soft: #dbe2f4;
   --link: #21409a;         /* лазурь как цвет текста */
 
@@ -29,6 +33,7 @@
 
   /* Стекло: заливка, плотная замена, блик сверху, край, тень */
   --glass: rgb(255 255 255 / 0.62);
+  --glass-lip: #c3cbdb;    /* край стеклянной кнопки */
   --glass-strong: rgb(255 255 255 / 0.82);
   --glass-solid: #f8f9fb;
   --glass-rim: rgb(255 255 255 / 0.95);
@@ -53,6 +58,8 @@
 
   --accent: #3f63cf;
   --accent-deep: #3556b9;
+  --accent-lip: #233d8c;
+  --drop-tint-soft: #2c3b66;
   --accent-soft: #253253;
   --link: #a9bdf7;
 
@@ -70,6 +77,7 @@
   --star: #f2b632;
 
   --glass: rgb(32 40 57 / 0.6);
+  --glass-lip: #3d4a65;
   --glass-strong: rgb(30 37 53 / 0.84);
   --glass-solid: #222a3a;
   --glass-rim: rgb(255 255 255 / 0.34);

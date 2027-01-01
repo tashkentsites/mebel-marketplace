@@ -60,7 +60,7 @@ export function ContactButtons({
   const ig = instagramHref(instagram ?? null)
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-x-2 gap-y-3">
       {hasPhone && (
         <PhoneReveal
           companyId={companyId}

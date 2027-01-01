@@ -1,67 +1,107 @@
+/* Радиус капли внутри кнопки. Объявлен длиной, чтобы браузер мог его плавно менять */
+@property --drop { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
 @layer components {
   /* -------------------------------- Кнопки --------------------------------
-     Всегда пилюля или круг. Вид: primary, glass, quiet, danger.
-     Размер: sm (36), обычная (44), lg (54). Занята: aria-busy. */
+     Кнопка Mebel — ручка от шкафа: ровный цвет и толстый нижний край.
+     Нажали — она утапливается на свою толщину. Навели — капля с главной
+     страницы разливается внутри от того места, где курсор (button-drop.tsx).
+     Значок живёт в своём кружке. Бликов, градиентов и свечения нет нарочно.
+
+     Вид: primary, glass, quiet, danger, light. Размер: sm, обычная, lg.
+     Занята: aria-busy. Новый вид задаёт только переменные --b-*. */
   .btn {
     --btn-h: 2.75rem;
+    --btn-pad: 1.375rem;
+    --b-bg: transparent;      /* заливка */
+    --b-ink: var(--text);     /* надпись */
+    --b-lip: transparent;     /* нижний край */
+    --b-drop: transparent;    /* капля */
+    --b-drop-ink: var(--b-ink);
+    --b-knob: var(--accent-soft);
+    --b-knob-ink: var(--link);
+    --b-knob-on: var(--paper); /* кружок, когда под ним капля */
+    --b-depth: 3px;
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: var(--btn-h);
-    padding: 0.25rem 1.375rem;
+    padding: 0.25rem var(--btn-pad);
     border-radius: 999px;
-    font-size: 1rem;
-    font-weight: 650;
-    line-height: 1.15;
+    background: radial-gradient(circle at var(--drop-x, 50%) var(--drop-y, 100%), var(--b-drop) calc(var(--drop) - 1px), transparent var(--drop)) var(--b-bg);
+    color: var(--b-ink);
+    box-shadow: 0 var(--b-depth) 0 var(--b-lip);
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.1;
     text-align: center;
     text-decoration: none;
     user-select: none;
     -webkit-user-select: none;
-    transition: scale var(--base) var(--ease-spring), background-color var(--fast), color var(--fast), box-shadow var(--base), opacity var(--fast);
+    -webkit-tap-highlight-color: transparent;
+    transition: translate 0.32s var(--ease-spring), box-shadow 0.32s var(--ease-spring), --drop 0.5s var(--ease-ios), color 0.22s, opacity var(--fast);
   }
-  .btn:active:not(:disabled) { scale: 0.96; transition-duration: 0.08s; }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled, [aria-busy="true"]) { --drop: var(--drop-r, 24rem); --b-knob: var(--b-knob-on); color: var(--b-drop-ink); }
+  }
+  .btn:active:not(:disabled) { --drop: var(--drop-r, 24rem); translate: 0 var(--b-depth); box-shadow: 0 0 0 var(--b-lip); color: var(--b-drop-ink); transition-duration: 0.07s, 0.07s, 0.3s, 0.1s; }
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
   .btn svg { flex: none; }
 
-  .btn-sm { --btn-h: 2.25rem; padding-inline: 1rem; font-size: 0.9375rem; }
-  .btn-lg { --btn-h: 3.375rem; padding-inline: 1.875rem; font-size: 1.125rem; }
+  /* Значок рядом со словом сидит в кружке у края кнопки */
+  .btn:not(.btn-icon, .btn-quiet) > svg:first-child:not(.plain) {
+    width: calc(var(--btn-h) - 0.875rem) !important; /* у значков есть свой size-5 */
+    height: calc(var(--btn-h) - 0.875rem) !important;
+    margin-left: calc(0.4375rem - var(--btn-pad));
+    padding: calc(var(--btn-h) * 0.11);
+    border-radius: 50%;
+    background: var(--b-knob);
+    color: var(--b-knob-ink);
+    transition: background-color 0.22s, rotate 0.5s var(--ease-spring);
+  }
+  @media (hover: hover) { .btn:not(.btn-icon, .btn-quiet):hover > svg:first-child:not(.plain) { rotate: -10deg; } }
+
+  .btn-sm { --btn-h: 2.25rem; --btn-pad: 1.0625rem; --b-depth: 2px; font-size: 1.0625rem; }
+  .btn-lg { --btn-h: 3.5rem; --btn-pad: 2rem; --b-depth: 4px; font-size: 1.375rem; }
   .btn-icon { width: var(--btn-h); padding: 0; flex: none; }
   /* Пальцу нужно не меньше 44 точек */
   @media (pointer: coarse) { .btn-sm { --btn-h: 2.75rem; } }
 
-  /* Цветное стекло: свет ложится на верхнюю кромку */
   .btn-primary {
-    color: #fff;
-    background: linear-gradient(rgb(255 255 255 / 0.16), transparent 55%) var(--accent);
-    background-color: var(--accent);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.42), inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 -2px 6px rgb(8 16 56 / 0.3),
-      0 1px 2px rgb(20 28 51 / 0.2), 0 8px 18px -8px color-mix(in srgb, var(--accent) 75%, transparent);
+    --b-bg: var(--accent);
+    --b-ink: #fff;
+    --b-lip: var(--accent-lip);
+    --b-drop: var(--drop-tint);
+    --b-drop-ink: var(--drop-ink);
+    --b-knob: #fff;
+    --b-knob-on: #fff;
+    --b-knob-ink: #21409a;
   }
-  .btn-primary:hover:not(:disabled) { background-color: var(--accent-deep); }
-
   .btn-glass {
-    color: var(--text);
-    background: var(--glass-strong);
+    --b-bg: var(--glass-strong);
+    --b-lip: var(--glass-lip);
+    --b-drop: var(--drop-tint-soft);
+    --b-drop-ink: var(--link);
     -webkit-backdrop-filter: blur(14px) saturate(180%);
     backdrop-filter: blur(14px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-rim-low),
-      0 0 0 1px var(--glass-edge), 0 1px 2px rgb(20 28 51 / 0.08), 0 8px 18px -12px rgb(24 44 104 / 0.35);
+    box-shadow: inset 0 0 0 1.5px var(--glass-lip), 0 var(--b-depth) 0 var(--b-lip);
   }
-  .btn-glass:hover:not(:disabled) { background: var(--paper); color: var(--link); }
-
-  .btn-quiet { color: var(--text-muted); }
-  .btn-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--sand) 70%, transparent); color: var(--text); }
-
-  .btn-danger { color: var(--status-error); background: color-mix(in srgb, var(--status-error) 11%, transparent); }
-  .btn-danger:hover:not(:disabled) { background: #b3261e; color: #fff; }
-
-  /* На синем и на фото: стекло всегда светлое */
-  .btn-light { color: #141c33; background: rgb(255 255 255 / 0.9); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(8 16 56 / 0.2), 0 10px 24px -10px rgb(8 16 56 / 0.5); }
-  .btn-light:hover:not(:disabled) { background: #fff; }
+  .btn-glass:active:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--glass-lip), 0 0 0 var(--b-lip); }
+  .btn-quiet { --b-ink: var(--text-muted); --b-depth: 1px; --b-drop: color-mix(in srgb, var(--sand) 75%, transparent); --b-drop-ink: var(--text); }
+  .btn-danger {
+    --b-bg: color-mix(in srgb, var(--status-error) 14%, var(--paper));
+    --b-ink: var(--status-error);
+    --b-lip: color-mix(in srgb, var(--status-error) 38%, var(--paper));
+    --b-drop: #b3261e;
+    --b-knob: var(--paper);
+    --b-knob-ink: var(--status-error);
+    --b-drop-ink: #fff;
+  }
+  /* На синем и на фото: всегда светлая */
+  .btn-light { --b-bg: #fff; --b-knob: #d5e0ff; --b-knob-on: #fff; --b-knob-ink: #21409a; --b-ink: var(--drop-ink); --b-lip: #a9bcf0; --b-drop: var(--drop-tint); }
 
   .btn[aria-busy="true"] { color: transparent; cursor: progress; opacity: 1; }
   .btn[aria-busy="true"] > * { visibility: hidden; }
@@ -177,8 +217,8 @@
   .chip:active { scale: 0.96; }
   .chip[aria-current], .chip[aria-pressed="true"], .chip[data-on], input:checked + .chip {
     color: #fff;
-    background: linear-gradient(rgb(255 255 255 / 0.16), transparent 55%) var(--accent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42), inset 0 -2px 6px rgb(8 16 56 / 0.3);
+    background: var(--accent);
+    box-shadow: inset 0 2px 0 var(--accent-lip); /* утоплена: выбрана */
   }
 
   /* Фишка вместо переключателя: сам input спрятан классом sr-only */

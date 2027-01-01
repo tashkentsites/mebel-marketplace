@@ -261,10 +261,10 @@ export function SupportChat({ signedInContact }: { signedInContact: string | nul
         <button
           type="submit"
           disabled={pending || !draft.trim()}
-          className="btn btn-primary max-sm:btn-icon"
+          className="btn btn-primary shrink-0 [--btn-h:3rem]! max-sm:w-12 max-sm:px-0!"
           aria-label="Отправить"
         >
-          <IconArrowUp />
+          <IconArrowUp className="plain size-5" />
           <span className="max-sm:hidden">Отправить</span>
         </button>
       </form>

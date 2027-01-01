@@ -205,7 +205,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
                   {product.moderation_reason && <p className="note note-process mt-3"><b>Автопроверка:</b> {product.moderation_reason}</p>}
                 </div>
 
-                <div className="flex gap-2 max-sm:w-full sm:flex-col">
+                <div className="flex gap-2 max-sm:w-full sm:flex-col sm:gap-3">
                   <button type="button" className="btn btn-primary max-sm:flex-1" onClick={() => decideWorks([product.id], 'active')}><IconCheck />В каталог</button>
                   <button type="button" className="btn btn-danger max-sm:flex-1" onClick={() => decideWorks([product.id], 'hidden')}>Отклонить</button>
                 </div>
@@ -243,7 +243,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
                   ? <a href={telHref(company.phone_public)} className="link num mt-1 inline-flex min-h-11 items-center gap-2"><IconPhone className="size-5" />{formatPhone(company.phone_public)}</a>
                   : <p className="mt-1 text-status-error">Телефон не указан</p>}
               </div>
-              <div className="flex gap-2 max-sm:w-full sm:flex-col">
+              <div className="flex gap-2 max-sm:w-full sm:flex-col sm:gap-3">
                 <button type="button" className="btn btn-primary max-sm:flex-1" onClick={() => decideShop(company, 'active')}><IconCheck />Одобрить</button>
                 <button type="button" className="btn btn-danger max-sm:flex-1" onClick={() => setRefusing(company)}>Отклонить</button>
               </div>

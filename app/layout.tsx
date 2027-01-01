@@ -15,6 +15,7 @@ import { HideOnTg, ShopOnly } from '@/components/shell/visibility'
 import { WorkspaceFrame } from '@/components/shell/workspace'
 import { SupportBar } from '@/components/support-bar'
 import { ThemeKeeper } from '@/components/theme-toggle'
+import { ButtonDrop } from '@/components/button-drop'
 import { Toaster } from '@/components/ui/toast'
 import { getLocale } from '@/lib/locale'
 import { clientDict, getDict } from '@/lib/i18n'
@@ -224,6 +225,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </Suspense>
           <Palette role={menuRole} />
           <Toaster />
+          <ButtonDrop />
         </LocaleProvider>
       </body>
     </html>

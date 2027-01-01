@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 /** Логотип Google — фирменные цвета, иначе кнопка выглядит подделкой. */
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+    <svg viewBox="0 0 24 24" className="plain size-5" aria-hidden>
       <path
         fill="#4285F4"
         d="M23.06 12.25c0-.85-.08-1.67-.22-2.45H12v4.64h6.2a5.3 5.3 0 0 1-2.3 3.48v2.89h3.72c2.17-2 3.44-4.95 3.44-8.56Z"
