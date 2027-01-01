@@ -327,12 +327,191 @@ select {
     var(--front);
 }
 
-/* Нижнее меню: столешница по краю экрана, а не плавающая плашка */
+/* ---------------------------------------------------------------
+   Нижнее меню: стекло, как в iOS 26 (components/glass-tabs.tsx).
+   --i — номер кнопки под каплей, --n — сколько их, --lift — капля
+   поднята (0…1), --sx и --sy — как она сейчас растянута.
+   --------------------------------------------------------------- */
 .dock {
-  background: var(--ink);
-  border-top: 3px solid transparent;
-  border-image: url(/textures/oak.webp) 12 / 3px 0 0 stretch;
-  box-shadow: 0 -1px 0 rgb(60 34 10 / 0.5);
+  --h: 62px;
+  --glass: rgb(252 251 248 / 0.74);
+  --glass-solid: #f6f5f1;
+  --glass-text: #2b2d34;
+  --glass-rim: rgb(255 255 255 / 0.95);
+  --glass-rim-low: rgb(255 255 255 / 0.25);
+  --glass-edge: rgb(20 24 40 / 0.12);
+  --glass-bed: rgb(28 34 58 / 0.1);
+  --tab-on: #223a86;
+  --tab-cut: #fcfbf8;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  /* На айфоне с полоской снизу встаём рядом с ней, а не над ней */
+  padding: 0 0.75rem max(0.75rem, calc(env(safe-area-inset-bottom) - 0.75rem));
+  pointer-events: none; /* мимо стекла нажимается то, что под ним */
+}
+[data-theme="dark"] .dock {
+  --glass: rgb(30 34 44 / 0.66);
+  --glass-solid: #262b36;
+  --glass-text: #eeede9;
+  --glass-rim: rgb(255 255 255 / 0.42);
+  --glass-rim-low: rgb(255 255 255 / 0.06);
+  --glass-edge: rgb(0 0 0 / 0.45);
+  --glass-bed: rgb(255 255 255 / 0.13);
+  --tab-on: #b9c7f5;
+  --tab-cut: #262b36;
+}
+.dock-in {
+  container-type: inline-size;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 27rem;
+}
+
+.glass-bar,
+.glass-search {
+  position: relative;
+  height: var(--h);
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow: 0 0 0 0.5px var(--glass-edge), 0 10px 30px rgb(12 16 34 / 0.2), 0 2px 6px rgb(12 16 34 / 0.1);
+  pointer-events: auto;
+  transition: width 0.42s var(--ease-ios), height 0.42s var(--ease-ios), background-color 0.25s, scale 0.35s var(--ease-ios);
+}
+/* Блик по краю: свет падает сверху слева и выходит снизу справа */
+:is(.glass-bar, .glass-search)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: linear-gradient(135deg, var(--glass-rim), var(--glass-rim-low) 32% 66%, var(--glass-rim));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.glass-bar {
+  width: calc(100cqw - var(--h) - 0.5rem);
+  touch-action: none; /* ведут пальцем по меню — едет капля, а не страница */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.glass-bar[data-held] { scale: 1.015; }
+
+/* Свёрнутое меню обрезаем по плашке, развёрнутому разрешаем капле выйти за край */
+.glass-clip { position: absolute; inset: 0; clip-path: inset(-18px round 999px); transition: clip-path 0.42s var(--ease-ios); }
+.glass-row {
+  position: absolute;
+  inset: 0 auto 0 4px;
+  width: calc(100cqw - var(--h) - 0.5rem - 8px);
+  transition: transform 0.42s var(--ease-ios);
+}
+.glass-faces, .glass-lens-row { display: flex; align-items: center; height: 100%; }
+.glass-tab {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 2px;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--glass-text);
+}
+/* Узкий телефон: длинные подписи должны влезть целиком */
+@container (max-width: 22.25rem) {
+  .glass-tab { padding: 0 0 2px; font-size: 0.625rem; letter-spacing: -0.01em; }
+}
+.glass-tab:focus-visible { border-radius: 999px; outline-offset: -4px; }
+/* Под каплей серый ряд вырезан: там виден его синий двойник */
+.glass-bar:not([data-off]) .glass-faces {
+  --a: calc((var(--i) + 0.5 - var(--sx, 1) / 2) * 100% / var(--n));
+  --b: calc((var(--i) + 0.5 + var(--sx, 1) / 2) * 100% / var(--n));
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--a), transparent var(--a) var(--b), #000 var(--b));
+  mask-image: linear-gradient(90deg, #000 var(--a), transparent var(--a) var(--b), #000 var(--b));
+}
+.glass-lens, .glass-lens-bed {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: calc(100% / var(--n));
+  border-radius: 999px;
+  transform: translateX(calc(var(--i) * 100%)) scale(var(--sx, 1), var(--sy, 1));
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+/* В покое — матовая подложка, в движении — светлая стеклянная линза.
+   Сам ряд внутри режем прямо, а не по кругу: длинной подписи не срежет углы */
+.glass-lens-bed { background: var(--glass-bed); }
+.glass-lens { overflow: hidden; border-radius: 0; }
+.glass-lens::before, .glass-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  opacity: var(--lift, 0);
+}
+.glass-lens::before { background: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.18)); }
+.glass-lens::after {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.75), inset 0 2px 5px rgb(255 255 255 / 0.9), inset 0 -3px 6px rgb(30 50 120 / 0.2);
+}
+[data-theme="dark"] .glass-lens::before { background: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06)); }
+[data-theme="dark"] .glass-lens::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), inset 0 2px 5px rgb(255 255 255 / 0.28); }
+.glass-lens-row {
+  position: absolute;
+  inset: -4px auto -4px 0;
+  height: auto;
+  width: calc(100% * var(--n));
+  transform: translateX(calc(var(--i) * -100% / var(--n)));
+}
+.glass-lens .glass-tab { color: var(--tab-on); }
+.glass-bar[data-off] :is(.glass-lens, .glass-lens-bed) { opacity: 0; }
+
+.glass-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--h);
+  color: var(--glass-text);
+}
+.glass-search:active { scale: 1.08; }
+.glass-search[data-on] { background: rgb(39 65 143 / 0.88); color: #ffffff; }
+[data-theme="dark"] .glass-search[data-on] { background: rgb(72 102 189 / 0.88); }
+
+/* Листают вниз: остаются значок открытого раздела и поиск */
+.dock[data-mini] { --h: 50px; }
+.dock[data-mini] .glass-bar { width: var(--h); }
+.dock[data-mini] .glass-clip { clip-path: inset(0 round 999px); }
+.dock[data-mini] .glass-row {
+  width: calc(100cqw - 62px - 0.5rem - 8px);
+  transform: translateX(calc((var(--i) + 0.5) * -100% / var(--n) + 21px));
+}
+.glass-tab > span:last-child, .glass-tab > span:first-child, .glass-faces { transition: opacity 0.2s, transform 0.42s var(--ease-ios); }
+.dock[data-mini] .glass-tab > span:last-child { opacity: 0; }
+.dock[data-mini] .glass-tab > span:first-child { transform: translateY(7.5px); }
+.dock[data-mini] .glass-lens-bed { opacity: 0; }
+.dock[data-mini] .glass-bar:not([data-off]) .glass-faces { opacity: 0; }
+
+/* Браузер без размытия или человек просил меньше прозрачности — плотное стекло */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar, .glass-search:not([data-on]) { background: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar, .glass-search:not([data-on]) { background: var(--glass-solid); }
 }
 
 /* Страницы входа стоят на фоне фасада */

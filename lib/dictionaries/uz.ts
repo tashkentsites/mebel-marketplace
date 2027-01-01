@@ -21,7 +21,7 @@ export const uz: typeof ru = {
     catalog: 'Katalog',
     custom: 'Buyurtmaga',
     masters: 'Ustalar',
-    home: 'Bosh sahifa',
+    home: 'Asosiy',
     profile: 'Profil',
     admin: 'Boshqaruv',
     works: 'Ishlarim',

@@ -25,13 +25,10 @@ export function LiquidTabs({
   items,
   activeIndex,
   variant = 'bar',
-  tight = false,
 }: {
   items: TabItem[]
   activeIndex: number
   variant?: 'bar' | 'inline'
-  /** Кнопок больше четырёх — ужимаем подписи, чтобы влезли на телефоне */
-  tight?: boolean
 }) {
   const listRef = useRef<HTMLDivElement>(null)
   const pillRef = useRef<HTMLSpanElement>(null)
@@ -141,9 +138,9 @@ export function LiquidTabs({
             aria-current={active ? 'page' : undefined}
             className={
               bar
-                ? `press relative z-10 flex min-w-0 flex-1 flex-col items-center gap-1 pb-2 pt-2.5 font-semibold transition-colors duration-200 ${
-                    tight ? 'px-0.5 text-[0.625rem]' : 'px-1 text-[0.6875rem]'
-                  } ${active ? 'text-accent' : 'text-text-muted'}`
+                ? `press relative z-10 flex min-w-0 flex-1 flex-col items-center gap-1 px-1 pb-2 pt-2.5 text-[0.6875rem] font-semibold transition-colors duration-200 ${
+                    active ? 'text-accent' : 'text-text-muted'
+                  }`
                 : `relative z-10 rounded-xl px-4 py-2 text-sm transition-colors duration-200 ${
                     active ? 'font-semibold text-accent' : 'text-text-muted hover:text-text'
                   }`

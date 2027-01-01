@@ -148,7 +148,8 @@ function Header({
 function Footer({ dict }: { dict: Dict }) {
   return (
     <footer data-theme="dark" className="cap bg-ink-deep text-text-muted">
-      <div className="mx-auto max-w-6xl px-4 py-14">
+      {/* Запас снизу — под нижнее меню: оно висит поверх и закрыло бы последнюю строку */}
+      <div className="mx-auto max-w-6xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-14">
         <div className="grid gap-10 sm:grid-cols-[2fr_1fr_1fr]">
           <div>
             <Logo className="mb-4 h-7" />
@@ -331,8 +332,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
       className={`${golos.variable} ${bitter.variable} h-full antialiased`}
     >
-      {/* Отступ снизу — под нижнее меню: оно висит поверх и иначе закрыло бы подвал */}
-      <body className="flex min-h-full flex-col font-sans pb-[calc(4rem+env(safe-area-inset-bottom))]">
+      <body className="flex min-h-full flex-col font-sans">
         <Intro />
         <LocaleProvider dict={clientDict(dict)}>
           <Suspense fallback={null}>
