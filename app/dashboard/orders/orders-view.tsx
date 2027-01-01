@@ -302,7 +302,7 @@ export function OrdersView({
                       <div className="relative z-10 max-md:order-5">
                         <Menu
                           label="Сменить этап"
-                          triggerClass={`badge ${STATUS_STYLES[order.status]} min-h-9 cursor-pointer px-3.5! pointer-coarse:min-h-11`}
+                          triggerClass={`drop drop-ink badge ${STATUS_STYLES[order.status]} min-h-9 cursor-pointer px-3.5! pointer-coarse:min-h-11`}
                           trigger={ORDER_STATUSES[order.status] ?? order.status}
                         >
                           <StageItems current={order.status} onPick={(s) => move([order.id], s)} />

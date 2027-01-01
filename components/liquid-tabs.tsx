@@ -66,7 +66,7 @@ export function LiquidTabs({
             prefetch={false}
             aria-current={index === activeIndex ? 'page' : undefined}
             onClick={() => setTapped({ from: activeIndex, to: index })}
-            className={`relative z-10 flex items-center justify-center rounded-full font-semibold transition-colors ${
+            className={`drop relative z-10 flex items-center justify-center rounded-full font-semibold ${
               bar ? 'min-h-12 flex-1 flex-col gap-0.5 text-xs' : 'min-h-11 gap-2 px-4'
             } ${active ? 'text-link' : 'text-text-muted hover:text-text'}`}
           >

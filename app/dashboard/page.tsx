@@ -127,7 +127,7 @@ export default async function DashboardPage() {
         <h2 className="display mb-3 text-2xl text-text">Как идут дела</h2>
         <dl className="surface grid grid-cols-2 overflow-hidden md:grid-cols-3 xl:grid-cols-6">
           {figures.map((f) => (
-            <div key={f.label} className="relative flex flex-col-reverse justify-end border-b border-r border-line/60 p-5 [&:has(a:hover)]:bg-accent-soft/40">
+            <div key={f.label} className={`relative flex flex-col-reverse justify-end border-b border-r border-line/60 p-5 ${f.href ? 'row-hover' : ''}`}>
               <dt className="mt-1 text-[0.9375rem] text-text-muted">
                 {f.href ? <Link href={f.href} prefetch={false} className="after:absolute after:inset-0">{f.label}</Link> : f.label}
               </dt>

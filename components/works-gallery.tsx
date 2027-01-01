@@ -30,7 +30,7 @@ export function WorksGallery({ works }: { works: Work[] }) {
             type="button"
             onClick={() => setOpen(index)}
             aria-label={`${dict.gallery.open}: ${work.title}`}
-            className={`group relative overflow-hidden rounded-3xl bg-sand ${
+            className={`press group relative overflow-hidden rounded-3xl bg-sand ${
               // Первая работа крупнее остальных: взгляд цепляется за неё
               index === 0 && works.length > 2 ? 'col-span-2 row-span-2' : ''
             }`}

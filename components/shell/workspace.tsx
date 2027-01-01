@@ -34,10 +34,10 @@ function RailLink({ item, active, count = 0 }: { item: Item; active: boolean; co
       href={item.href}
       prefetch={false}
       aria-current={active ? 'page' : undefined}
-      className={`flex min-h-11 items-center gap-3 rounded-full px-4 font-semibold transition-colors ${
+      className={`drop flex min-h-11 items-center gap-3 rounded-full px-4 font-semibold ${
         active
           ? 'bg-accent-soft text-link shadow-[inset_0_1px_0_var(--glass-rim),inset_0_0_0_1px_var(--glass-edge)]'
-          : 'text-text-muted hover:bg-sand/50 hover:text-text'
+          : 'text-text-muted hover:text-text'
       }`}
     >
       {item.icon}
@@ -74,7 +74,7 @@ export function WorkspaceFrame({ role, counts, children }: { role: Role; counts:
       {work && (
         <aside className="hidden w-60 shrink-0 lg:block">
           <div className="glass workspace-rail sticky top-4 flex h-[calc(100dvh-2rem)] flex-col gap-1 p-3">
-            <Link href="/" prefetch={false} aria-label="На сайт" className="mb-3 flex h-12 items-center rounded-full px-4">
+            <Link href="/" prefetch={false} aria-label="На сайт" className="press hover:scale-105 mb-3 flex h-12 items-center rounded-full px-4">
               <Logo className="h-6" />
             </Link>
             <SearchButton wide className="mb-3 w-full" />
@@ -95,7 +95,7 @@ export function WorkspaceFrame({ role, counts, children }: { role: Role; counts:
               <RailLink active={false} item={{ href: '/', label: 'На сайт', icon: <IconHome /> }} />
               <RailLink active={false} item={{ href: '/profile', label: 'Профиль', icon: <IconUser /> }} />
               <form action={signOut}>
-                <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-full px-4 font-semibold text-text-muted transition-colors hover:bg-sand/50 hover:text-text">
+                <button type="submit" className="drop flex min-h-11 w-full items-center gap-3 rounded-full px-4 font-semibold text-text-muted hover:text-text">
                   <IconExit />
                   Выйти
                 </button>
@@ -108,7 +108,7 @@ export function WorkspaceFrame({ role, counts, children }: { role: Role; counts:
       <main className={work ? 'min-w-0 flex-1 pt-3 lg:pt-8' : 'animate-page flex-1'}>
         {work && (
           <div className="mb-4 flex items-center justify-between lg:hidden">
-            <Link href="/" prefetch={false} aria-label="На сайт" className="flex h-11 items-center">
+            <Link href="/" prefetch={false} aria-label="На сайт" className="press flex h-11 items-center">
               <Logo className="h-6" />
             </Link>
             <SearchButton />

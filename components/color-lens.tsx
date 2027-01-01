@@ -236,7 +236,7 @@ export function ColorLens({
                   setColor(c.key)
                   nudge()
                 }}
-                className="press grid size-11 place-items-center rounded-full"
+                className="press hover:scale-110 grid size-11 place-items-center rounded-full"
               >
                 <span
                   aria-hidden

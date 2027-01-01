@@ -53,7 +53,7 @@ export function SupportBar() {
 
   return (
     <div className="page pt-3">
-      <Link href="/support" prefetch={false} onClick={() => setAnswered(false)} className="flex min-h-12 items-center gap-3 rounded-full bg-accent px-5 text-white">
+      <Link href="/support" prefetch={false} onClick={() => setAnswered(false)} className="drop drop-ink flex min-h-12 items-center gap-3 rounded-full bg-accent px-5 text-white">
         <span className="min-w-0 flex-1 truncate font-semibold">{dict.news.supportReply}</span>
         <span className="underline underline-offset-4">{dict.news.read}</span>
       </Link>

@@ -16,7 +16,7 @@ const EMPTY: FormState = {}
 function Rules({ editing }: { editing: boolean }) {
   return (
     <details className="note group/r" open={!editing}>
-      <summary className="flex min-h-8 items-center justify-between gap-3 font-semibold">
+      <summary className="press flex min-h-8 items-center justify-between gap-3 font-semibold">
         {editing ? 'После изменений работа снова пройдёт проверку' : 'Как пройти проверку с первого раза'}
         <IconChevron className="size-5 rotate-90 text-text-muted transition-transform duration-200 group-open/r:-rotate-90" />
       </summary>

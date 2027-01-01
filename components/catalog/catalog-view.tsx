@@ -171,7 +171,7 @@ export function CatalogView({
                     type="button"
                     aria-label={`${t.forget}: ${s.name}`}
                     onClick={() => setSaved(saved.filter((x) => x.href !== s.href))}
-                    className="grid size-9 place-items-center rounded-full opacity-70 hover:opacity-100"
+                    className="drop drop-ink grid size-9 place-items-center rounded-full opacity-70 hover:opacity-100"
                   >
                     <IconClose className="size-4" />
                   </button>
@@ -327,7 +327,7 @@ function FilterPanel({ params, go, texts: t }: { params: CatalogParams; go: Go; 
                 next={toggled(params, 'color', option.key)}
                 on={on}
                 label={option[lang]}
-                className={`grid size-11 place-items-center rounded-full ${on ? 'ring-2 ring-link' : ''}`}
+                className={`press hover:scale-110 grid size-11 place-items-center rounded-full ${on ? 'ring-2 ring-link' : ''}`}
               >
                 <span
                   data-tip={option[lang]}
@@ -346,7 +346,7 @@ function FilterPanel({ params, go, texts: t }: { params: CatalogParams; go: Go; 
         const group = CHOICE_GROUPS[key]
         return (
           <details key={key} open={Boolean(params[key]) || key === 'room'} className="group/d">
-            <summary className="flex min-h-9 items-center justify-between text-[0.9375rem] font-semibold text-text">
+            <summary className="press flex min-h-9 items-center justify-between text-[0.9375rem] font-semibold text-text">
               {group[lang]}
               <IconChevron className="size-4 rotate-90 text-text-muted transition-transform duration-200 group-open/d:-rotate-90" />
             </summary>

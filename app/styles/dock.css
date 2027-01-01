@@ -150,7 +150,17 @@
   width: var(--h);
   color: var(--glass-text);
 }
-.glass-search:active { scale: 1.08; }
+.glass-search {
+  --b-drop: color-mix(in srgb, currentColor 18%, transparent);
+  background-image: radial-gradient(circle at var(--drop-x, 50%) var(--drop-y, 100%), var(--b-drop) calc(var(--drop) - 1px), transparent var(--drop)) !important;
+  transition: --drop 0.5s var(--ease-ios), width 0.42s var(--ease-ios), height 0.42s var(--ease-ios), background-color 0.25s, scale 0.35s var(--ease-spring);
+}
+.glass-search[data-tap] { --drop: 5rem; }
+.glass-search:is(:active, [data-tap="down"]) { scale: 0.9; }
+/* Значок раздела пружинит под пальцем */
+.glass-tab svg { transition: scale 0.4s var(--ease-spring); }
+.glass-tab:is(:active, [data-tap="down"]) svg { scale: 0.8; }
+.glass-bar[data-held] .glass-lens svg { scale: 1.16; }
 .glass-search[data-on] { background: color-mix(in srgb, var(--accent) 90%, transparent); color: #ffffff; }
 
 /* Листают вниз: остаются значок открытого раздела и поиск */

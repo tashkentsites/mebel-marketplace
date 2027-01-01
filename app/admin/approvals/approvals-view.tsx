@@ -167,7 +167,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
               <li key={product.id} aria-current={current === i || undefined} className={`flex flex-wrap gap-x-5 gap-y-4 p-4 sm:p-5 ${current === i ? 'bg-accent-soft/50' : ''}`}>
                 <div className="relative h-40 w-full shrink-0 sm:w-52">
                   {images[0] ? (
-                    <button type="button" aria-label={`Фото: ${product.title}`} onClick={() => open(product, 0)} className="size-full overflow-hidden rounded-2xl bg-sand">
+                    <button type="button" aria-label={`Фото: ${product.title}`} onClick={() => open(product, 0)} className="press size-full overflow-hidden rounded-2xl bg-sand">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={images[0].url} alt="" className="size-full object-cover" />
                     </button>
@@ -195,7 +195,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
                   {images.length > 1 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {images.slice(1).map((image, k) => (
-                        <button key={image.url} type="button" aria-label={`Фото ${k + 2}`} onClick={() => open(product, k + 1)} className="size-16 overflow-hidden rounded-xl bg-sand">
+                        <button key={image.url} type="button" aria-label={`Фото ${k + 2}`} onClick={() => open(product, k + 1)} className="press size-16 overflow-hidden rounded-xl bg-sand">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={image.url} alt="" loading="lazy" className="size-full object-cover" />
                         </button>

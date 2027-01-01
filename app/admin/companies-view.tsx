@@ -103,7 +103,7 @@ export function CompaniesView({ companies, start }: { companies: CompanyStats[];
               {shown.map((c) => {
                 const state = COMPANY_STATUS[c.status]
                 return (
-                  <tr key={c.company_id} className="relative border-b border-line transition-colors last:border-0 hover:bg-accent-soft/40">
+                  <tr key={c.company_id} className="row-hover relative border-b border-line last:border-0">
                     <td className="px-3 py-3.5 pl-6">
                       <Link href={`/admin/company/${c.company_id}`} prefetch={false} className="font-semibold text-text after:absolute after:inset-0">{c.name}</Link>
                       <div className="text-[0.9375rem] text-text-muted">
@@ -142,7 +142,7 @@ function Head({ id, sort, onSort, right, className = '', children }: {
   const active = sort === id
   return (
     <th scope="col" aria-sort={active ? (id === 'name' ? 'ascending' : 'descending') : undefined} className={`px-3 font-normal last:pr-6 ${right ? 'text-right' : ''} ${className}`}>
-      <button type="button" onClick={() => onSort(id)} className={`inline-flex min-h-12 items-center gap-1 whitespace-nowrap hover:text-text ${active ? 'font-semibold text-text' : ''}`}>
+      <button type="button" onClick={() => onSort(id)} className={`press inline-flex min-h-12 items-center gap-1 whitespace-nowrap hover:text-text ${active ? 'font-semibold text-text' : ''}`}>
         {children}
         <IconChevron className={`size-4 rotate-90 ${active ? '' : 'invisible'}`} />
       </button>
