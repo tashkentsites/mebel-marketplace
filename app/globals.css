@@ -500,6 +500,8 @@ select {
   width: calc(100cqw - 62px - 0.5rem - 8px);
   transform: translateX(calc((var(--i) + 0.5) * -100% / var(--n) + 21px));
 }
+/* Открыт каталог: капли нет, и на свёрнутой плашке стоит первый раздел */
+.dock[data-mini] .glass-bar[data-off] .glass-row { transform: translateX(calc(-50% / var(--n) + 21px)); }
 .glass-tab > span:last-child, .glass-tab > span:first-child, .glass-faces { transition: opacity 0.2s, transform 0.42s var(--ease-ios); }
 .dock[data-mini] .glass-tab > span:last-child { opacity: 0; }
 .dock[data-mini] .glass-tab > span:first-child { transform: translateY(7.5px); }
