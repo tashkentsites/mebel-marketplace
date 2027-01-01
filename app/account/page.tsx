@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { signOut } from '@/app/auth/actions'
 import { RoleSwitcher } from '@/components/role-switcher'
-import { formatPhone, telHref } from '@/lib/constants'
+import { PhoneReveal } from '@/components/phone-reveal'
 import { ORDER_STATUSES, STATUS_STYLES, type OrderStatus } from '@/lib/orders'
 import { createClient } from '@/lib/supabase/server'
 import { requireUser } from '@/lib/session'
@@ -15,7 +15,7 @@ type Row = {
   title: string | null
   comment: string | null
   created_at: string
-  companies: { id: number; name: string; slug: string | null; phone_public: string | null } | null
+  companies: { id: number; name: string; slug: string | null; has_phone: boolean } | null
 }
 
 export default async function AccountPage() {
@@ -36,7 +36,7 @@ export default async function AccountPage() {
 
   const { data } = await supabase
     .from('orders')
-    .select('id, status, title, comment, created_at, companies (id, name, slug, phone_public)')
+    .select('id, status, title, comment, created_at, companies (id, name, slug, has_phone)')
     .order('created_at', { ascending: false })
     .limit(100)
 
@@ -110,13 +110,14 @@ export default async function AccountPage() {
                   </span>
                 </span>
 
-                {order.companies?.phone_public && (
-                  <a
-                    href={telHref(order.companies.phone_public)}
+                {order.companies?.has_phone && (
+                  <PhoneReveal
+                    companyId={order.companies.id}
+                    labelShow="Показать номер"
+                    labelMissing="Номер недоступен"
                     className="rounded-xl border border-line px-4 py-2 text-sm transition-colors hover:bg-sand"
-                  >
-                    {formatPhone(order.companies.phone_public)}
-                  </a>
+                    icon={null}
+                  />
                 )}
 
                 {order.companies && (

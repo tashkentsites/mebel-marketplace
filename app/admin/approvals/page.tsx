@@ -15,7 +15,7 @@ export default async function ApprovalsPage() {
   const { supabase } = await requireAdmin()
 
   const { data } = await supabase
-    .from('companies')
+    .from('companies_private')
     .select('*')
     .eq('status', 'pending')
     .order('created_at', { ascending: true })

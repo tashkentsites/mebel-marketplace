@@ -27,7 +27,7 @@ export async function setCompanyStatus(formData: FormData) {
   if (!id || !['pending', 'active', 'blocked'].includes(status)) return
 
   const { data: before } = await supabase
-    .from('companies')
+    .from('companies_private')
     .select('name, slug, status, telegram_chat_id')
     .eq('id', id)
     .maybeSingle()
@@ -217,7 +217,7 @@ export async function replySupport(id: number, text: string): Promise<{ error?: 
   const userId = (data as { user_id?: string } | null)?.user_id
   if (userId) {
     const { data: company } = await supabase
-      .from('companies')
+      .from('companies_private')
       .select('telegram_chat_id')
       .eq('owner_user_id', userId)
       .not('telegram_chat_id', 'is', null)

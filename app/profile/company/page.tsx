@@ -17,7 +17,7 @@ export default async function ProfileCompanyPage() {
   if (!user) redirect('/auth?next=/profile/company')
 
   const { data } = await supabase
-    .from('companies')
+    .from('companies_private')
     .select('*')
     .eq('owner_user_id', user.id)
     .maybeSingle()

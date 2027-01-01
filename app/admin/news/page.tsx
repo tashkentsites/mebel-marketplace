@@ -15,7 +15,7 @@ export default async function AdminNewsPage() {
 
   const [{ data, error }, { data: masters }] = await Promise.all([
     supabase.from('news').select('*').order('id', { ascending: false }).limit(50),
-    supabase.from('companies').select('id').not('telegram_chat_id', 'is', null),
+    supabase.from('companies_private').select('id').not('telegram_chat_id', 'is', null),
   ])
   const items = (data ?? []) as News[]
   const chats = (masters ?? []).map((c) => c.id as number)
