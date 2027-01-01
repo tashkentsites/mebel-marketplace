@@ -47,7 +47,8 @@
   @media (hover: hover) {
     .btn:hover:not(:disabled, [aria-busy="true"]) { --drop: var(--drop-r, 24rem); --b-knob: var(--b-knob-on); color: var(--b-drop-ink); }
   }
-  .btn:active:not(:disabled) { --drop: var(--drop-r, 24rem); translate: 0 var(--b-depth); box-shadow: 0 0 0 var(--b-lip); color: var(--b-drop-ink); transition-duration: 0.07s, 0.07s, 0.3s, 0.1s; }
+  .btn[data-tap]:not(:disabled, [aria-busy="true"]) { --drop: var(--drop-r, 24rem); --b-knob: var(--b-knob-on); color: var(--b-drop-ink); }
+  .btn:is(:active, [data-tap="down"]):not(:disabled) { --drop: var(--drop-r, 24rem); translate: 0 var(--b-depth); box-shadow: 0 0 0 var(--b-lip); color: var(--b-drop-ink); transition-duration: 0.07s, 0.07s, 0.3s, 0.1s; }
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
   .btn svg { flex: none; }
 
@@ -89,7 +90,7 @@
     backdrop-filter: blur(14px) saturate(180%);
     box-shadow: inset 0 0 0 1.5px var(--glass-lip), 0 var(--b-depth) 0 var(--b-lip);
   }
-  .btn-glass:active:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--glass-lip), 0 0 0 var(--b-lip); }
+  .btn-glass:is(:active, [data-tap="down"]):not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--glass-lip), 0 0 0 var(--b-lip); }
   .btn-quiet { --b-ink: var(--text-muted); --b-depth: 1px; --b-drop: color-mix(in srgb, var(--sand) 75%, transparent); --b-drop-ink: var(--text); }
   .btn-danger {
     --b-bg: color-mix(in srgb, var(--status-error) 14%, var(--paper));
@@ -116,6 +117,25 @@
     animation: spin 0.7s linear infinite;
   }
   .btn-primary[aria-busy="true"] { --spin: #fff; }
+
+  /* Та же капля во всём остальном, что нажимается: фишки, дорожки, пункты меню,
+     строки списков. Любому другому элементу её даёт класс drop. Капля — это
+     background-image, поэтому фон задаётся отдельно и не мешает ей. */
+  .drop, .chip, .segmented > *, .menu-item, .row-hover, a.row, button.row {
+    --b-drop: var(--drop-tint-soft);
+    background-image: radial-gradient(circle at var(--drop-x, 50%) var(--drop-y, 100%), var(--b-drop) calc(var(--drop) - 1px), transparent var(--drop));
+    transition: --drop 0.5s var(--ease-ios), color 0.22s, background-color var(--fast), box-shadow 0.32s var(--ease-spring), translate 0.32s var(--ease-spring), scale 0.32s var(--ease-spring), opacity var(--fast);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    :is(.drop, .chip, .segmented > *, .menu-item, .row-hover, a.row, button.row):hover:not(:disabled) { --drop: var(--drop-r, 60rem); }
+  }
+  :is(.drop, .chip, .segmented > *, .menu-item, .row-hover, a.row, button.row)[data-tap]:not(:disabled) { --drop: var(--drop-r, 60rem); }
+  :is(.drop, .segmented > *, .menu-item):is(:active, [data-tap="down"]):not(:disabled) { scale: 0.97; }
+  /* Строка широкая и часто с текстом второго цвета: капля в ней спокойнее */
+  .row-hover, a.row, button.row { --b-drop: color-mix(in srgb, var(--drop-tint-soft) 55%, transparent); }
+  /* На цветном фоне капля светлеет от цвета самой надписи */
+  .drop-ink { --b-drop: color-mix(in srgb, currentColor 20%, transparent); }
 
   /* --------------------------------- Поля --------------------------------- */
   .field {
@@ -162,7 +182,8 @@
     cursor: pointer;
     transition: background-color var(--fast), border-color var(--fast), scale var(--base) var(--ease-spring);
   }
-  .check:active { scale: 0.88; }
+  @media (hover: hover) { .check:hover { border-color: var(--link); scale: 1.08; } .switch:hover { box-shadow: inset 0 1px 3px rgb(8 16 56 / 0.25), 0 0 0 4px var(--accent-soft); } }
+  .check:is(:active, [data-tap="down"]) { scale: 0.88; }
   .check:checked, .check:indeterminate { background-color: var(--accent); border-color: var(--accent); }
   .check:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 5 5L19.5 7'/%3E%3C/svg%3E"); }
   .check:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23fff' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E"); }
@@ -177,7 +198,7 @@
     background: var(--line-dark);
     box-shadow: inset 0 1px 3px rgb(8 16 56 / 0.25);
     cursor: pointer;
-    transition: background-color var(--base);
+    transition: background-color var(--base), box-shadow var(--base);
   }
   .switch::after {
     content: "";
@@ -193,7 +214,7 @@
   }
   .switch:checked { background: var(--accent); }
   .switch:checked::after { translate: 1.25rem 0; }
-  .switch:active::after { width: 1.75rem; }
+  .switch:is(:active, [data-tap="down"])::after { width: 1.75rem; }
   .switch:checked:active::after { translate: 1rem 0; }
 
   /* ------------------------- Фишки, метки, дорожки ------------------------ */
@@ -208,16 +229,16 @@
     font-weight: 550;
     line-height: 1.15;
     color: var(--text);
-    background: var(--sheet);
-    box-shadow: inset 0 1px 0 var(--glass-rim), 0 0 0 1px var(--glass-edge);
-    transition: background-color var(--fast), color var(--fast), scale var(--base) var(--ease-spring);
+    background-color: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--glass-lip), 0 2px 0 var(--glass-lip);
   }
   @media (pointer: coarse) { .chip { min-height: 2.75rem; } }
-  .chip:hover { background: var(--paper); color: var(--link); }
-  .chip:active { scale: 0.96; }
+  @media (hover: hover) { .chip:hover { color: var(--link); } }
+  .chip:is(:active, [data-tap="down"]) { translate: 0 2px; box-shadow: inset 0 0 0 1px var(--glass-lip), 0 0 0 var(--glass-lip); }
   .chip[aria-current], .chip[aria-pressed="true"], .chip[data-on], input:checked + .chip {
+    --b-drop: rgb(255 255 255 / 0.2);
     color: #fff;
-    background: var(--accent);
+    background-color: var(--accent);
     box-shadow: inset 0 2px 0 var(--accent-lip); /* утоплена: выбрана */
   }
 
@@ -298,17 +319,16 @@
     font-weight: 600;
     color: var(--text-muted);
     white-space: nowrap;
-    transition: color var(--fast), background-color var(--fast), box-shadow var(--fast);
   }
   @media (pointer: coarse) { .segmented > * { min-height: 2.625rem; } }
-  .segmented > :hover { color: var(--text); }
+  .segmented > :hover { color: var(--link); }
   .segmented > :is([aria-pressed="true"], [aria-current], [aria-selected="true"]) {
     color: var(--link);
-    background: var(--paper);
+    background-color: var(--paper);
     box-shadow: inset 0 1px 0 var(--glass-rim), 0 1px 2px rgb(20 28 51 / 0.12), 0 4px 10px -4px rgb(24 44 104 / 0.25);
   }
 
-  [data-theme="dark"] .segmented > :is([aria-pressed="true"], [aria-current], [aria-selected="true"]) { background: #3a4660; }
+  [data-theme="dark"] .segmented > :is([aria-pressed="true"], [aria-current], [aria-selected="true"]) { background-color: #3a4660; }
 
   /* Сообщение внутри страницы */
   .note { padding: 0.75rem 1rem; border-radius: 16px; font-size: 1rem; line-height: 1.45; background: var(--accent-soft); color: var(--text); }
@@ -345,8 +365,7 @@
 
   /* -------------------------------- Строки -------------------------------- */
   .rows > * + * { border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent); }
-  .row { display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 1.25rem; transition: background-color var(--fast); }
-  a.row:hover, button.row:hover, .row-hover:hover { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+  .row { display: flex; align-items: center; gap: 0.875rem; padding: 0.875rem 1.25rem; }
 
   /* --------------------------- Окна и подсказки --------------------------- */
   dialog.modal {
@@ -385,9 +404,9 @@
   .modal-body { overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem 1.5rem max(1.5rem, env(safe-area-inset-bottom)); }
 
   .menu { min-width: 13rem; padding: 0.375rem; border-radius: 20px; }
-  .menu-item { display: flex; width: 100%; align-items: center; gap: 0.625rem; min-height: 2.5rem; padding: 0.375rem 0.75rem; border-radius: 14px; font-size: 1rem; font-weight: 550; text-align: left; transition: background-color var(--fast); }
+  .menu-item { display: flex; width: 100%; align-items: center; gap: 0.625rem; min-height: 2.5rem; padding: 0.375rem 0.75rem; border-radius: 14px; font-size: 1rem; font-weight: 550; text-align: left; }
   @media (pointer: coarse) { .menu-item { min-height: 2.75rem; } }
-  .menu-item:is(:hover, :focus-visible, [data-active]) { background: color-mix(in srgb, var(--accent-soft) 80%, transparent); outline: none; }
+  .menu-item:is(:focus-visible, [data-active]) { background-color: color-mix(in srgb, var(--accent-soft) 80%, transparent); outline: none; }
 
   /* Подсказка к кнопке-значку: <button data-tip="Удалить"> */
   @media (hover: hover) {

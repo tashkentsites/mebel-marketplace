@@ -48,7 +48,7 @@ export function ProductCard({
   ].filter(Boolean)
 
   return (
-    <article className={`group relative flex flex-col ${large ? 'col-span-2 row-span-2' : ''}`}>
+    <article className={`press group relative flex flex-col ${large ? 'col-span-2 row-span-2' : ''}`}>
       <div
         className={`relative overflow-hidden rounded-[22px] bg-sand ${
           large ? 'aspect-4/3 lg:aspect-auto lg:min-h-96 lg:flex-1' : 'aspect-4/5 sm:aspect-square'

@@ -15,7 +15,7 @@ export function CompanyCard({ company }: { company: Company }) {
   ].filter(Boolean)
 
   return (
-    <Link href={`/company/${company.slug ?? company.id}`} prefetch={false} className="surface flex gap-4 p-5 sm:p-6">
+    <Link href={`/company/${company.slug ?? company.id}`} prefetch={false} className="drop surface flex gap-4 p-5 sm:p-6">
       <span className="avatar display size-18 rounded-3xl! text-3xl">
         {company.logo_url ? (
           // eslint-disable-next-line @next/next/no-img-element

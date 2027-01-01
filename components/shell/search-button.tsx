@@ -23,7 +23,7 @@ export function SearchButton({ wide = false, className = '' }: { wide?: boolean;
       onClick={openPalette}
       aria-label={dict.palette.open}
       aria-keyshortcuts="Control+K Meta+K"
-      className={`well flex min-h-11 items-center gap-2.5 rounded-full! pl-4 pr-2 text-left text-text-muted transition-colors hover:text-text ${className}`}
+      className={`drop well flex min-h-11 items-center gap-2.5 rounded-full! pl-4 pr-2 text-left text-text-muted hover:text-text ${className}`}
     >
       <IconSearch className="size-[1.125rem] shrink-0" />
       <span className="min-w-0 flex-1 truncate">{dict.common.search}</span>

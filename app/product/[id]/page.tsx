@@ -205,7 +205,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 <Link
                   href={`/company/${company.slug ?? company.id}`}
                   prefetch={false}
-                  className="group mt-5 flex items-center gap-3.5 border-t border-line pt-5"
+                  className="press group mt-5 flex items-center gap-3.5 border-t border-line pt-5"
                 >
                   <span className="avatar display size-13 text-xl">
                     {master?.logo_url ? (

@@ -12,8 +12,13 @@
 .pop { animation: pop 0.35s var(--ease-ios); }
 .flash { animation: flash-field 1.2s var(--ease-ios) both; }
 .route-bar { animation: route-bar 2.4s var(--ease-ios) forwards; }
-.press { transition: scale var(--base) var(--ease-spring); }
-.press:active { scale: 0.97; }
+.press { transition: scale 0.32s var(--ease-spring), opacity var(--fast), color var(--fast); }
+/* Фото, карточки, краски: пружинят под пальцем. Если жмут кнопку внутри карточки, сама карточка стоит */
+.press:is(:active, [data-tap="down"]):not(:has(.btn:active)) { scale: 0.96; }
+/* Всё остальное, что нажимается и не названо выше: ссылки словом, списки выбора */
+:where(a, button, summary):where(:not(.btn, .chip, .drop, .press, .link, .glass-tab, .glass-search, .menu-item, .row, [aria-hidden])):active { opacity: 0.6; }
+select.field { transition: border-color var(--fast), box-shadow var(--fast), scale 0.32s var(--ease-spring); }
+select.field:active { scale: 0.98; }
 
 /* Уважаем настройку «меньше движения» */
 @media (prefers-reduced-motion: reduce) {

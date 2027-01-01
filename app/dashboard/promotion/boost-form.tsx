@@ -24,7 +24,7 @@ export function BoostForm({ products }: { products: { id: number; title: string 
                 defaultChecked={index === 0}
                 className="peer sr-only"
               />
-              <span className="well block rounded-3xl! p-5 transition-shadow peer-checked:bg-accent-soft peer-checked:shadow-[inset_0_0_0_2px_var(--link)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-link">
+              <span className="drop well block rounded-3xl! p-5 peer-checked:bg-accent-soft peer-checked:shadow-[inset_0_0_0_2px_var(--link)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-link">
                 <span className="block font-semibold">{plan.label}</span>
                 <span className="display num mt-1 block text-3xl text-text">
                   {formatPrice(plan.amount)}

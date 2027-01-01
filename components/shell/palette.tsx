@@ -209,7 +209,7 @@ function PaletteBody({ role, close }: { role: Role; close: () => void }) {
           className="min-h-16 min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-text-muted"
         />
         {waiting && <span aria-hidden className="size-4 shrink-0 animate-spin rounded-full border-2 border-text-muted border-r-transparent" />}
-        <button type="button" onClick={close} className="kbd h-8! px-3! rounded-full!">Esc</button>
+        <button type="button" onClick={close} className="press kbd h-8! px-3! rounded-full!">Esc</button>
       </div>
 
       <div ref={list} id="palette-list" role="listbox" aria-label={t.open} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">

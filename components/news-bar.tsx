@@ -57,7 +57,7 @@ export function NewsBar({ id, title }: { id: number; title: string }) {
   return (
     <div className={isWorkspace(pathname) ? 'news-strip mx-auto w-full max-w-[100rem] px-4 pt-3 sm:px-6 lg:pl-4' : 'page pt-3'}>
       <div className="glass flex items-center gap-3 rounded-full! pl-5 pr-1">
-        <Link href="/news" prefetch={false} className="flex min-h-12 min-w-0 flex-1 items-center gap-3">
+        <Link href="/news" prefetch={false} className="press flex min-h-12 min-w-0 flex-1 items-center gap-3">
           <span className="truncate font-semibold text-text">{title}</span>
           <span className="link shrink-0">{dict.news.read}</span>
         </Link>

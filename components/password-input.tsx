@@ -45,7 +45,7 @@ export function PasswordInput({
         aria-pressed={visible}
         // tabIndex -1: с клавиатуры человек идёт из пароля сразу на кнопку входа
         tabIndex={-1}
-        className="absolute right-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:text-text"
+        className="drop absolute right-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-text-muted hover:text-text"
       >
         {visible ? <IconEyeOff /> : <IconEye />}
       </button>

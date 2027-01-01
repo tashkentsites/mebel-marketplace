@@ -58,7 +58,7 @@ export function ProductPhotos({ photos, title, children }: { photos: { id: numbe
               onClick={() => show(index)}
               aria-label={`${dict.gallery.open} ${index + 1}`}
               aria-current={index === at || undefined}
-              className={`h-16 w-20 overflow-hidden rounded-2xl transition-opacity sm:h-20 sm:w-26 ${index === at ? 'ring-2 ring-link ring-offset-2 ring-offset-cream' : 'opacity-65 hover:opacity-100'}`}
+              className={`press h-16 w-20 overflow-hidden rounded-2xl hover:scale-105 sm:h-20 sm:w-26 ${index === at ? 'ring-2 ring-link ring-offset-2 ring-offset-cream' : 'opacity-65 hover:opacity-100'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.url} alt="" loading="lazy" className="h-full w-full object-cover" />
