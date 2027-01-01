@@ -163,6 +163,7 @@ async function handleContact(
   try {
     const supabase = await createClient()
     const { data } = await supabase.rpc('verify_phone_by_telegram', {
+      p_secret: process.env.AI_MODERATION_SECRET ?? '',
       p_chat_id: chat,
       p_phone: contact.phone_number ?? '',
     })

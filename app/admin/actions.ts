@@ -36,7 +36,7 @@ export async function decideCompany(id: number, status: string, reason = ''): Pr
   if (!Number.isSafeInteger(id) || id < 1 || !['pending', 'active', 'blocked'].includes(status)) return { error: NOT_SAVED }
 
   const { data: before } = await supabase
-    .from('companies')
+    .from('companies_private')
     .select('name, slug, status, telegram_chat_id')
     .eq('id', id)
     .maybeSingle()
@@ -226,7 +226,7 @@ export async function replySupport(id: number, text: string): Promise<{ error?: 
   const userId = (data as { user_id?: string } | null)?.user_id
   if (userId) {
     const { data: company } = await supabase
-      .from('companies')
+      .from('companies_private')
       .select('telegram_chat_id')
       .eq('owner_user_id', userId)
       .not('telegram_chat_id', 'is', null)
