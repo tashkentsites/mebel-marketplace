@@ -59,10 +59,10 @@ export const FALLBACK_CATEGORIES = [
 ]
 
 /** Форматирование цены: 12500000 → «12 500 000 сум» */
-export function formatPrice(price: number | null, priceFrom = false): string {
+export function formatPrice(price: number | null, priceFrom = false, unit?: 'm2'): string {
   if (price === null || price === undefined) return 'Цена по запросу'
   const formatted = new Intl.NumberFormat('ru-RU').format(price)
-  return `${priceFrom ? 'от ' : ''}${formatted} сум`
+  return `${priceFrom ? 'от ' : ''}${formatted} сум${unit === 'm2' ? ' за м²' : ''}`
 }
 
 /**

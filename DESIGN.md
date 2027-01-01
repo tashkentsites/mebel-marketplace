@@ -92,6 +92,7 @@ Sofia Sans для текста, Sofia Sans Condensed (`.display`) для заг�
 ## Списки, таблицы, сообщения
 
 `.surface.rows` и внутри `.row` (`.row-hover`, если строка нажимается). Широкие таблицы получают `.stack-table`: на телефоне строка складывается в столбик, подписи берутся из `data-label`.
+Логотип мастерской всегда ставим через `<CompanyLogo name url className="size-11 rounded-xl!" />`: если картинки нет или она не открылась, он сам покажет первую букву названия.
 `.badge-done/-process/-error/-accent` — состояние. `.count` — число дел. `.note` и `.note-error/-done/-process` — сообщение на странице. `.bubble` — переписка.
 
 ## Окна, меню, уведомления

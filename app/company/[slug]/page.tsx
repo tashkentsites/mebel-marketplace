@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { CompanyLogo } from '@/components/company-logo'
 import { ContactButtons } from '@/components/contact-buttons'
 import { ProductCard, ProductGrid } from '@/components/product-card'
 import { ReviewList } from '@/components/reviews'
@@ -45,7 +46,7 @@ async function getCompany(slug: string) {
       .select(
         `id, company_id, category_id, slug, title, description, type, price,
          price_from, currency, status, boosted_until, views_count, created_at,
-         companies (id, name, slug, district, has_phone, rating_avg, rating_count, work_type),
+         companies (id, name, slug, district, logo_url, has_phone, rating_avg, rating_count, work_type),
          product_images (id, product_id, url, sort_order),
          categories (id, name, slug), attributes`,
       )
@@ -152,6 +153,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         productId: product.id,
         price: product.price,
         priceFrom: product.price_from,
+        priceUnit: product.attributes?.price_unit,
       })),
     ),
   ]
@@ -175,14 +177,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
         <div className="glass mx-2 -mt-16 p-5 sm:mx-8 sm:-mt-24 sm:p-8">
           <div className="flex flex-col gap-x-7 gap-y-5 sm:flex-row sm:items-start">
-            <span className="avatar display size-20 rounded-3xl! text-4xl sm:size-28 sm:text-6xl">
-              {company.logo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={company.logo_url} alt="" />
-              ) : (
-                company.name.charAt(0)
-              )}
-            </span>
+            <CompanyLogo name={company.name} url={company.logo_url} className="size-20 rounded-3xl! text-4xl sm:size-28 sm:text-6xl" />
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
