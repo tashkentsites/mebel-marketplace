@@ -89,6 +89,12 @@ await Promise.all([
   ...['phone_public', 'telegram_chat_id', 'telegram_link_code', 'moderation_note'].map((column) =>
     check(`Гость не читает companies.${column}`, `${DB}/rest/v1/companies?select=${column}&limit=1`, asGuest, (r) =>
       r.status === 200 ? 'СТОЛБЕЦ ОТКРЫТ ВСЕМ' : [400, 401, 403].includes(r.status) ? null : failed(r))),
+  check('Гость не читает companies_private', `${DB}/rest/v1/companies_private?select=id&limit=1`, asGuest, (r) =>
+    r.status === 200 ? 'ЛИЧНЫЕ ПОЛЯ ОТКРЫТЫ ВСЕМ' : [401, 403].includes(r.status) ? null : failed(r)),
+  // Данные выдуманные: даже если функция откроется, она ничего не изменит
+  check('Номер не подтвердить в обход бота', `${DB}/rest/v1/rpc/verify_phone_by_telegram`,
+    ['-X', 'POST', ...asGuest, '-H', 'content-type: application/json', '-d', '{"p_chat_id":"0","p_phone":"0"}'],
+    (r) => (r.status === 200 ? 'ФУНКЦИЯ ОТКРЫТА ВСЕМ' : [401, 403, 404].includes(r.status) ? null : failed(r))),
   check('Гость не получает список людей', `${DB}/rest/v1/rpc/admin_users`,
     ['-X', 'POST', ...asGuest, '-H', 'content-type: application/json', '-d', '{}'],
     (r) => (r.status === 200 && r.body !== '[]' ? 'СПИСОК ОТКРЫТ ВСЕМ' : [200, 400, 401, 403, 404].includes(r.status) ? null : failed(r))),
