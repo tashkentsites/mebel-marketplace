@@ -84,7 +84,7 @@ export function WorksList({ products: saved }: { products: WorkRow[] }) {
                 {product.title}
               </Link>
               <div className="num text-[0.9375rem] text-text-muted">
-                {[product.type && PRODUCT_TYPES[product.type], formatPrice(product.price, product.price_from)].filter(Boolean).join(', ')}
+                {[product.type && PRODUCT_TYPES[product.type], formatPrice(product.price, product.price_from, product.attributes?.price_unit)].filter(Boolean).join(', ')}
               </div>
               {/* Почему работа не в каталоге: словами, прямо здесь */}
               {product.moderation_reason && product.status !== 'active' && (

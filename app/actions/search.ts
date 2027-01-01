@@ -1,10 +1,10 @@
 'use server'
 
-import { searchWords } from '@/lib/attributes'
+import { searchWords, type ProductAttributes } from '@/lib/attributes'
 import { createClient, currentUser } from '@/lib/supabase/server'
 
 export type Found = {
-  products: { id: number; title: string; price: number | null; price_from: boolean; image: string | null }[]
+  products: { id: number; title: string; price: number | null; price_from: boolean; price_unit?: 'm2'; image: string | null }[]
   companies: { id: number; slug: string | null; name: string; district: string | null }[]
   orders: { id: number; title: string | null; name: string; phone: string | null }[]
   clients: { id: number; name: string; phone: string | null }[]
@@ -28,7 +28,7 @@ export async function quickSearch(raw: string, all = false): Promise<Found> {
 
     let products = supabase
       .from('products')
-      .select('id, title, price, price_from, product_images (url, sort_order)')
+      .select('id, title, price, price_from, attributes, product_images (url, sort_order)')
       .eq('status', 'active')
     for (const word of words) products = products.ilike('search_text', `%${word.replace(/[её]/g, '_')}%`)
 
@@ -67,13 +67,14 @@ export async function quickSearch(raw: string, all = false): Promise<Found> {
       own(),
     ])
 
-    type Row = { id: number; title: string; price: number | null; price_from: boolean; product_images: { url: string; sort_order: number }[] | null }
+    type Row = { id: number; title: string; price: number | null; price_from: boolean; attributes: ProductAttributes | null; product_images: { url: string; sort_order: number }[] | null }
     return {
       products: ((works.data ?? []) as unknown as Row[]).map((p) => ({
         id: p.id,
         title: p.title,
         price: p.price,
         price_from: p.price_from,
+        price_unit: p.attributes?.price_unit,
         image: [...(p.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.url ?? null,
       })),
       companies: (companies.data ?? []) as Found['companies'],

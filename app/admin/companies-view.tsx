@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useMemo, useRef, useState } from 'react'
+import { CompanyLogo } from '@/components/company-logo'
 import { IconChevron, IconSearch } from '@/components/ui-icons'
 import { EmptyState } from '@/components/ui/states'
 import { companyProblems } from '@/lib/admin-signals'
@@ -113,10 +114,7 @@ export function CompaniesView({ companies, logos, start }: { companies: CompanyS
                   <tr key={c.company_id} className="row-hover relative border-b border-line last:border-0">
                     <td className="px-3 py-3.5 lg:pl-6">
                       <div className="flex items-center gap-3.5">
-                        <span aria-hidden className="avatar">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          {logos[c.company_id] ? <img src={logos[c.company_id]} alt="" loading="lazy" /> : c.name.charAt(0)}
-                        </span>
+                        <CompanyLogo name={c.name} url={logos[c.company_id] ?? null} />
                         <div className="min-w-0">
                           <Link href={`/admin/company/${c.company_id}`} prefetch={false} className="font-semibold text-text after:absolute after:inset-0">{c.name}</Link>
                           <div className="text-[0.9375rem] text-text-muted">

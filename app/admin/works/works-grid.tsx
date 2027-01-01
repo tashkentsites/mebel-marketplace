@@ -12,6 +12,7 @@ export type AdminWork = {
   title: string
   price: number | null
   price_from: boolean
+  price_unit?: 'm2'
   status: WorkStatus
   views: number
   image: string | null
@@ -67,7 +68,7 @@ export function WorksGrid({ works, showCompany = true }: { works: AdminWork[]; s
                 <Link href={`/admin/company/${work.company.id}`} prefetch={false} className="link block truncate py-1">{work.company.name}</Link>
               )}
               <p className="num mb-3 text-[0.9375rem] text-text-muted">
-                {formatPrice(work.price, work.price_from)}
+                {formatPrice(work.price, work.price_from, work.price_unit)}
                 <span className="block">Просмотров: {work.views.toLocaleString('ru-RU')}</span>
               </p>
               <div className="mt-auto">

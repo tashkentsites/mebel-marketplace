@@ -166,7 +166,7 @@ function PaletteBody({ role, close }: { role: Role; close: () => void }) {
       ...(data?.orders ?? []).map((o) => ({ id: `o${o.id}`, group: t.orders, label: o.title ?? o.name, note: o.title ? o.name : undefined, icon: <IconOrders />, run: go(`/dashboard/orders?open=${o.id}`) })),
       ...(data?.clients ?? []).map((c) => ({ id: `c${c.id}`, group: t.clients, label: c.name, note: formatPhone(c.phone), icon: <IconUser />, run: go(`/dashboard/clients?q=${encodeURIComponent(c.name)}`) })),
       ...named,
-      ...(data?.products ?? []).map((p) => ({ id: `p${p.id}`, group: t.products, label: p.title, note: priceIn(dict, p.price, p.price_from), image: p.image, icon: <IconPhotos />, run: go(`/product/${p.id}`) })),
+      ...(data?.products ?? []).map((p) => ({ id: `p${p.id}`, group: t.products, label: p.title, note: priceIn(dict, p.price, p.price_from, p.price_unit), image: p.image, icon: <IconPhotos />, run: go(`/product/${p.id}`) })),
       ...(data?.companies ?? []).map((c) => ({ id: `m${c.id}`, group: t.masters, label: c.name, note: districtIn(dict, c.district), icon: <IconStore />, run: go(role === 'admin' ? `/admin/company/${c.id}` : `/company/${c.slug ?? c.id}`) })),
       { id: 'catalog', group: t.inCatalog, label: query, icon: <IconSearch />, run: go(`/catalog?q=${encodeURIComponent(query)}`) },
     ]

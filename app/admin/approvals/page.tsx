@@ -21,7 +21,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const { data: productRows } = await supabase
     .from('products')
     .select(
-      'id, title, description, price, price_from, currency, type, status, created_at, moderation_verdict, moderation_reason, companies (id, name, slug), product_images (url, sort_order)',
+      'id, title, description, price, price_from, attributes, currency, type, status, created_at, moderation_verdict, moderation_reason, companies (id, name, slug), product_images (url, sort_order)',
     )
     .eq('status', 'pending')
     .order('created_at', { ascending: true })

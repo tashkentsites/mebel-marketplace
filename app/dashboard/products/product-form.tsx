@@ -150,6 +150,16 @@ export function ProductForm({
             />
             Показывать как «от», для мебели на заказ
           </label>
+          <label className="flex min-h-11 items-center gap-2.5">
+            <input
+              type="checkbox"
+              name="price_unit"
+              value="m2"
+              defaultChecked={product?.attributes?.price_unit === 'm2'}
+              className="check"
+            />
+            Цена за квадратный метр
+          </label>
         </label>
 
         <label className="block">
