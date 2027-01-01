@@ -23,8 +23,8 @@ export type ProductForReview = {
 }
 
 /* Явный мусор ловим без ИИ: это быстрее, бесплатнее и надёжнее модели. */
-const CONTACT = /(\+?998[\s\-()]*\d{2}[\s\-()]*\d{3}|@[a-z0-9_]{4,}|t\.me\/|wa\.me\/|instagram\.com|telegram|ватсап|whatsapp|https?:\/\/|www\.)/i
-const BANNED = /(наркот|оруж|казино|ставк|займ|кредит\s*под|интим|эскорт|секс|виагр|диплом\s*куп)/i
+const CONTACT = /(\+?998[\s\-()]*\d{2}[\s\-()]*\d{3}|@[a-z0-9_]{4,}|t\.me\/|wa\.me\/|instagram|telegram|телеграм|инстаграм|ватсап|whatsapp|https?:\/\/|www\.)/i
+const BANNED = /(наркот|(?<![а-яё])(?:оруж|ставк)|казино|займ|кредит\s*под|интим|эскорт|секс|виагр|диплом\s*куп)/i
 
 /** Механические правила. Возвращают причину отказа или null. */
 export function mechanicalCheck(p: ProductForReview): Decision | null {
