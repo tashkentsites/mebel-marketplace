@@ -2,48 +2,37 @@
 
 import Link from 'next/link'
 import { useDict } from '@/components/locale-provider'
+import { Stars } from '@/components/stars'
 import { districtIn } from '@/lib/i18n'
 import type { Company } from '@/lib/types'
 
 /** Карточка мебельщика в списке мастеров. */
 export function CompanyCard({ company }: { company: Company }) {
   const dict = useDict()
+  const facts = [
+    company.work_type && dict.workTypes[company.work_type],
+    company.district && districtIn(dict, company.district),
+  ].filter(Boolean)
 
   return (
-    <Link
-      href={`/company/${company.slug ?? company.id}`}
-      className="lift flex gap-4 overflow-hidden rounded-[var(--radius)] border border-line bg-paper p-5"
-    >
-      <div className="size-16 shrink-0 overflow-hidden rounded-[var(--radius)] bg-cream">
+    <Link href={`/company/${company.slug ?? company.id}`} prefetch={false} className="surface flex gap-4 p-5 sm:p-6">
+      <span className="avatar display size-18 rounded-3xl! text-3xl">
         {company.logo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={company.logo_url}
-            alt={company.name}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
+          <img src={company.logo_url} alt="" loading="lazy" />
         ) : (
-          <div className="front display flex h-full items-center justify-center text-2xl text-white">
-            {company.name.charAt(0)}
-          </div>
+          company.name.charAt(0)
         )}
-      </div>
+      </span>
 
-      <div className="min-w-0 flex-1">
-        <h3 className="display truncate text-lg text-text">{company.name}</h3>
-
-        <div className="eyebrow mt-1">
-          {company.work_type && dict.workTypes[company.work_type]}
-          {company.district && <span> · {districtIn(dict, company.district)}</span>}
-        </div>
-
-        {company.description && (
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-muted">
-            {company.description}
-          </p>
+      <span className="min-w-0 flex-1">
+        <span className="display block text-2xl text-text">{company.name}</span>
+        <span className="mt-1 block text-text-muted">{facts.join(', ')}</span>
+        {company.rating_count > 0 && (
+          <Stars value={Number(company.rating_avg)} count={company.rating_count} className="mt-1.5" />
         )}
-      </div>
+        {company.description && <span className="mt-2.5 line-clamp-2 text-text">{company.description}</span>}
+      </span>
     </Link>
   )
 }

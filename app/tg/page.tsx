@@ -1,6 +1,7 @@
+import { IconPhone } from '@/components/ui-icons'
 import { TgWelcome } from '@/components/tg-welcome'
 import { formatPhone, telHref } from '@/lib/constants'
-import { ORDER_STATUSES, type OrderStatus } from '@/lib/orders'
+import { ORDER_STATUSES, STATUS_STYLES, type OrderStatus } from '@/lib/orders'
 import { getTgContext } from '@/lib/tg'
 import { TgOpenOutside } from '@/components/tg-open-outside'
 
@@ -46,79 +47,45 @@ export default async function TgAnalytics({
 
   return (
     <div className="px-4 py-5">
-      <div className="display truncate text-xl text-text">{company.name}</div>
-      {company.status === 'pending' && (
-        <div className="mt-1 text-sm text-status-process">На проверке</div>
-      )}
-
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
-        <Tile label="Новые" value={newOrders} accent={newOrders > 0} />
-        <Tile label="В работе" value={inWork} />
-        <Tile label="Клиентов" value={clients.count ?? 0} />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="display text-3xl text-text">{company.name}</h1>
+        {company.status === 'pending' && <span className="badge badge-process">На проверке</span>}
       </div>
 
-      <div className="mt-5 text-sm font-semibold text-text">Кто оставил заявку</div>
+      <dl className="surface mt-4 grid grid-cols-3 overflow-hidden">
+        {([['Новые', newOrders], ['В работе', inWork], ['Клиенты', clients.count ?? 0]] as const).map(([label, value], i) => (
+          <div key={label} className="flex flex-col-reverse border-r border-line/60 p-4 last:border-0">
+            <dt className="text-[0.9375rem] text-text-muted">{label}</dt>
+            <dd className={`display num text-4xl ${i === 0 && value > 0 ? 'text-link' : 'text-text'}`}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2 className="display mb-3 mt-7 text-2xl text-text">Кто оставил заявку</h2>
 
       {recent.length === 0 ? (
-        <p className="mt-3 rounded-2xl bg-paper p-5 text-center text-sm leading-relaxed text-text-muted">
-          Заявок пока нет. Они появятся здесь, как только покупатель напишет
-          со страницы мастерской.
-        </p>
+        <p className="surface px-5 py-8 text-center text-text-muted">Заявок пока нет. Они появятся здесь, как только покупатель напишет вам со страницы мастерской.</p>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="surface rows">
           {recent.map((lead) => (
-            <li key={lead.id} className="rounded-2xl bg-paper p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="truncate font-semibold text-text">
-                    {lead.clients?.full_name ?? 'Без имени'}
-                  </div>
-                  <div className="mt-0.5 truncate text-xs text-text-muted">
-                    {new Date(lead.created_at).toLocaleDateString('ru-RU', {
-                      day: 'numeric',
-                      month: 'short',
-                    })}
-                    {' · '}
-                    {ORDER_STATUSES[lead.status]}
-                    {lead.title && ` · ${lead.title}`}
-                  </div>
+            <li key={lead.id} className="row">
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-semibold text-text">{lead.clients?.full_name ?? 'Без имени'}</div>
+                <div className="truncate text-[0.9375rem] text-text-muted">
+                  {[new Date(lead.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', timeZone: 'Asia/Tashkent' }), lead.title].filter(Boolean).join(', ')}
                 </div>
-
-                {lead.clients?.phone && (
-                  <a
-                    href={telHref(lead.clients.phone)}
-                    className="press shrink-0 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white"
-                  >
-                    {formatPhone(lead.clients.phone)}
-                  </a>
-                )}
+                <span className={`badge mt-1.5 ${STATUS_STYLES[lead.status] ?? ''}`}>{ORDER_STATUSES[lead.status]}</span>
               </div>
+              {lead.clients?.phone && (
+                <a href={telHref(lead.clients.phone)} aria-label={`Позвонить: ${formatPhone(lead.clients.phone)}`} className={`btn btn-icon ${lead.status === 'new' ? 'btn-primary' : 'btn-glass'}`}><IconPhone /></a>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      {/*
-        Полный кабинет — это большой сайт, и внутри окошка Telegram он
-        не помещается: человек проваливался в витрину и терял свои цифры.
-        Отдаём переход самому Telegram — он откроет сайт браузером поверх,
-        а мини-приложение останется на месте.
-      */}
-      <TgOpenOutside
-        path="/dashboard"
-        className="press mt-5 block rounded-xl border border-line bg-paper px-6 py-3 text-center text-sm font-semibold text-text"
-      >
-        Полный кабинет — откроется в браузере
-      </TgOpenOutside>
-    </div>
-  )
-}
-
-function Tile({ label, value, accent = false }: { label: string; value: number; accent?: boolean }) {
-  return (
-    <div className={`rounded-2xl p-4 ${accent ? 'bg-accent text-white' : 'bg-paper text-text'}`}>
-      <div className={`text-xs ${accent ? 'text-white/80' : 'text-text-muted'}`}>{label}</div>
-      <div className="display mt-1 text-2xl">{value}</div>
+      {/* Большой сайт в окошке Telegram не помещается: отдаём переход браузеру, мини-приложение остаётся на месте */}
+      <TgOpenOutside path="/dashboard" className="btn btn-glass btn-lg mt-5 w-full">Открыть весь кабинет</TgOpenOutside>
     </div>
   )
 }

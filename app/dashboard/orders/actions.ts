@@ -22,23 +22,24 @@ async function getOwnCompany() {
   return { supabase, company }
 }
 
-/** Перевод заказа на следующий этап воронки. */
-export async function updateOrderStatus(formData: FormData) {
+const ids = (raw: number[]) => raw.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 200)
+
+/** Перевод заказов на другой этап: один или сразу несколько. */
+export async function moveOrders(list: number[], status: string): Promise<FormState> {
   const { supabase, company } = await getOwnCompany()
-  if (!company) return
+  if (!company) return { error: 'Войдите заново' }
+  if (!(status in ORDER_STATUSES) || !ids(list).length) return { error: 'Не получилось сменить этап' }
 
-  const id = Number(formData.get('id'))
-  const status = String(formData.get('status') ?? '')
-  if (!id || !(status in ORDER_STATUSES)) return
-
-  await supabase
+  const { error } = await supabase
     .from('orders')
     .update({ status, updated_at: new Date().toISOString() })
-    .eq('id', id)
+    .in('id', ids(list))
     .eq('company_id', company.id)
 
-  revalidatePath('/dashboard/orders')
-  revalidatePath('/dashboard')
+  if (error) return { error: 'Этап не сменился. Проверьте связь и попробуйте ещё раз' }
+  // Вместе со страницами обновится и число новых заявок в меню
+  revalidatePath('/dashboard', 'layout')
+  return {}
 }
 
 /** Заказ, заведённый вручную: клиент позвонил сам или пришёл из Instagram. */
@@ -97,18 +98,18 @@ export async function createOrder(_prev: FormState, formData: FormData): Promise
 }
 
 /** Правки в карточке заказа: цена, дата замера, заметка. */
-export async function updateOrderDetails(formData: FormData) {
+export async function updateOrderDetails(formData: FormData): Promise<FormState> {
   const { supabase, company } = await getOwnCompany()
-  if (!company) return
+  if (!company) return { error: 'Войдите заново' }
 
   const id = Number(formData.get('id'))
-  if (!id) return
+  if (!id) return { error: 'Заказ не найден' }
 
   const priceRaw = String(formData.get('total_price') ?? '').replace(/\s/g, '')
   const price = priceRaw ? Number(priceRaw) : null
   const measurement = String(formData.get('measurement_visit_date') ?? '')
 
-  await supabase
+  const { error } = await supabase
     .from('orders')
     .update({
       total_price: Number.isFinite(price as number) ? price : null,
@@ -119,16 +120,20 @@ export async function updateOrderDetails(formData: FormData) {
     .eq('id', id)
     .eq('company_id', company.id)
 
+  if (error) return { error: 'Не сохранилось. Проверьте связь и попробуйте ещё раз' }
+
   revalidatePath('/dashboard/orders')
+  revalidatePath('/dashboard')
+  return { message: 'Сохранено' }
 }
 
-export async function deleteOrder(formData: FormData) {
+/** Удаление заказов. Вызывается с задержкой: «Отменить» успевает раньше. */
+export async function deleteOrders(list: number[]): Promise<FormState> {
   const { supabase, company } = await getOwnCompany()
-  if (!company) return
+  if (!company) return { error: 'Войдите заново' }
 
-  const id = Number(formData.get('id'))
-  if (!id) return
-
-  await supabase.from('orders').delete().eq('id', id).eq('company_id', company.id)
-  revalidatePath('/dashboard/orders')
+  const { error } = await supabase.from('orders').delete().in('id', ids(list)).eq('company_id', company.id)
+  if (error) return { error: 'Удалить не получилось' }
+  revalidatePath('/dashboard', 'layout')
+  return {}
 }

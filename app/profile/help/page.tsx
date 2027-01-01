@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { IconChevron } from '@/components/ui-icons'
 import { ScreenHeader } from '@/components/settings-list'
 
 export const metadata = { title: 'Помощь и связь' }
@@ -6,11 +7,11 @@ export const metadata = { title: 'Помощь и связь' }
 const FAQ = [
   {
     q: 'Как попасть в каталог?',
-    a: 'Заполните мастерскую в профиле: название, телефон, район и чем занимаетесь. Администратор проверит её — обычно в течение дня — и откроет вас в каталоге.',
+    a: 'Заполните мастерскую в профиле: название, телефон, район и чем занимаетесь. Администратор проверит её, обычно в течение дня, и откроет вас в каталоге.',
   },
   {
     q: 'Почему мою работу не видно?',
-    a: 'Каждая новая работа проходит проверку — в кабинете у неё статус «На проверке», обычно это занимает день. После одобрения она появится в каталоге. Если поменять название, цену, описание или фото, работа снова уйдёт на проверку.',
+    a: 'Каждая новая работа проходит проверку. В кабинете у неё статус «На проверке», обычно это занимает день. После одобрения она появится в каталоге. Если поменять название, цену, описание или фото, работа снова уйдёт на проверку.',
   },
   {
     q: 'Кто берёт деньги за заказ?',
@@ -22,47 +23,34 @@ const FAQ = [
   },
   {
     q: 'Забыл пароль',
-    a: 'На странице входа нажмите «Забыли пароль?» — придёт письмо со ссылкой. Или входите по коду из письма.',
+    a: 'На странице входа нажмите «Забыли пароль?», придёт письмо со ссылкой. Или входите по коду из письма.',
   },
 ]
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 pb-10">
+    <div className="page max-w-3xl! py-6 sm:py-10">
       <ScreenHeader title="Помощь и связь" />
 
-      <div className="space-y-3">
+      <div className="surface rows overflow-hidden">
         {FAQ.map((item) => (
-          <details key={item.q} className="group rounded-3xl bg-paper p-5">
-            <summary className="cursor-pointer list-none font-semibold text-text marker:hidden">
+          <details key={item.q} className="group/q">
+            <summary className="row row-hover min-h-14 justify-between font-semibold text-text">
               {item.q}
+              <IconChevron className="size-5 shrink-0 rotate-90 text-text-muted transition-transform duration-200 group-open/q:-rotate-90" />
             </summary>
-            <p className="mt-3 text-sm leading-relaxed text-text-muted">{item.a}</p>
+            <p className="animate-fade px-5 pb-5 text-text-muted">{item.a}</p>
           </details>
         ))}
       </div>
 
-      <section className="mt-5 rounded-3xl bg-paper p-5">
-        <h2 className="font-semibold text-text">Не нашли ответ?</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-          Напишите администратору площадки — разберёмся.
-        </p>
-        <Link
-          href="/support"
-          className="press mt-4 block rounded-2xl bg-accent py-3.5 text-center text-sm font-semibold text-white transition-colors hover:bg-accent-deep"
-        >
-          Написать в поддержку
-        </Link>
+      <section className="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="display text-2xl text-text">Не нашли ответ?</h2>
+          <p className="mt-1 text-text-muted">Напишите, разберёмся.</p>
+        </div>
+        <Link href="/support" prefetch={false} className="btn btn-primary btn-lg">Написать в поддержку</Link>
       </section>
-
-      <div className="mt-5 flex flex-wrap justify-center gap-4 text-sm text-text-muted">
-        <Link href="/terms" className="hover:text-text">
-          Условия
-        </Link>
-        <Link href="/privacy" className="hover:text-text">
-          Конфиденциальность
-        </Link>
-      </div>
     </div>
   )
 }

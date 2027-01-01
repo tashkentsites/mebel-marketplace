@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { IconClose, IconEdit } from '@/components/ui-icons'
 import { suggestDescription, type DescriptionState } from './ai-actions'
 
 /* Готовые ответы на то, что покупатель в Ташкенте спрашивает первым делом.
@@ -31,16 +32,14 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-        {label}
-      </span>
+      <span className="label">{label}</span>
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-2xl border border-line bg-paper px-4 py-2.5 text-sm text-text outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)]"
+        className="field"
       />
-      {hint && <span className="mt-1 block text-xs text-text-muted">{hint}</span>}
+      {hint && <span className="hint">{hint}</span>}
     </label>
   )
 }
@@ -122,32 +121,31 @@ export function AiDescription({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="press mt-2 inline-flex items-center gap-2 rounded-xl bg-sand px-4 py-2 text-sm text-text transition-colors hover:bg-accent hover:text-white"
+        className="btn btn-glass"
       >
-        <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
-          <path d="M12 2.5 13.8 8l5.7 1.8-5.7 1.8L12 17l-1.8-5.4L4.5 9.8 10.2 8 12 2.5ZM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14Z" />
-        </svg>
+        <IconEdit />
         Помочь с текстом
       </button>
     )
   }
 
   return (
-    <div className="animate-fade mt-3 rounded-3xl bg-cream p-5">
+    <div className="well animate-fade rounded-3xl! p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="font-semibold text-text">Помощник напишет за вас</div>
-          <p className="mt-1 text-sm leading-relaxed text-text-muted">
-            Это то, что покупатель выясняет перед звонком. Ответьте коротко — помощник
+          <p className="mt-1 text-[0.9375rem] leading-relaxed text-text-muted">
+            Это то, что покупатель выясняет перед звонком. Ответьте коротко, помощник
             соберёт текст и подскажет, что ещё добавить, чтобы звонили чаще.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="shrink-0 text-sm text-text-muted hover:text-text"
+          aria-label="Закрыть"
+          className="btn btn-quiet btn-icon -mr-2 -mt-2"
         >
-          Закрыть
+          <IconClose />
         </button>
       </div>
 
@@ -188,16 +186,14 @@ export function AiDescription({
         />
         <Field
           label="Цена от"
-          hint="Отсекает тех, кто искал дешевле — вам меньше пустых звонков"
+          hint="Отсекает тех, кто искал дешевле, вам меньше пустых звонков"
           placeholder="от 4 000 000 сум за погонный метр"
           value={priceFrom}
           onChange={setPriceFrom}
         />
 
         <div className="sm:col-span-2">
-          <span className="mb-2 block text-sm font-semibold text-text-muted">
-            Что входит — нажмите на своё
-          </span>
+          <span className="label">Что входит: нажмите на своё</span>
           <div className="flex flex-wrap gap-2">
             {ADVANTAGES.map((item) => {
               const active = chosen.includes(item)
@@ -208,11 +204,7 @@ export function AiDescription({
                   type="button"
                   onClick={() => toggle(item)}
                   aria-pressed={active}
-                  className={`press rounded-xl px-4 py-2 text-sm transition-colors duration-200 ${
-                    active
-                      ? 'bg-accent font-semibold text-white'
-                      : 'bg-paper text-text-muted hover:text-text'
-                  }`}
+                  className="chip"
                 >
                   {item}
                 </button>
@@ -226,11 +218,9 @@ export function AiDescription({
           единственное, где мастер пишет своими словами, и именно это
           делает текст непохожим на соседей по каталогу.
         */}
-        <label className="block rounded-2xl border-2 border-dashed border-accent/60 bg-paper p-4 sm:col-span-2">
-          <span className="mb-1.5 block text-sm font-semibold text-accent">
-            Подробности своими словами
-          </span>
-          <span className="mb-2 block text-xs text-text-muted">
+        <label className="block sm:col-span-2">
+          <span className="label">Подробности своими словами</span>
+          <span className="hint mb-2 mt-0!">
             Всё, что не влезло выше: чем гордитесь, с кем работаете, что умеете особенного
           </span>
           <textarea
@@ -238,7 +228,7 @@ export function AiDescription({
             value={extra}
             onChange={(event) => setExtra(event.target.value)}
             placeholder="Делаем сложные угловые кухни, работаем с дизайнерами, есть свой сборщик"
-            className="w-full rounded-2xl border border-line bg-cream px-4 py-2.5 text-sm text-text outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)]"
+            className="field"
           />
         </label>
 
@@ -247,31 +237,30 @@ export function AiDescription({
             type="button"
             onClick={write}
             disabled={pending}
-            className="press rounded-xl bg-accent px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60"
+            aria-busy={pending || undefined}
+            className="btn btn-primary"
           >
-            {pending ? 'Пишем…' : 'Написать текст и советы'}
+            Написать текст и советы
           </button>
         </div>
       </div>
 
       {state.error && (
-        <p className="mt-4 rounded-2xl bg-status-error/15 px-4 py-3 text-sm text-status-error">
+        <p className="note note-error mt-4">
           {state.error}
         </p>
       )}
 
       {state.text && (
-        <div className="animate-fade mt-4 rounded-2xl bg-paper p-4">
-          <div className="text-sm font-semibold text-text-muted">
-            Текст о мастерской
-          </div>
+        <div className="animate-fade surface mt-4 p-5">
+          <div className="label">Текст о мастерской</div>
           <p className="mt-2 whitespace-pre-line leading-relaxed text-text">{state.text}</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={use}
-              className="press rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-deep"
+              className="btn btn-primary"
             >
               Вставить в профиль
             </button>
@@ -279,26 +268,26 @@ export function AiDescription({
               type="button"
               onClick={write}
               disabled={pending}
-              className="press rounded-xl bg-cream px-5 py-2 text-sm text-text transition-colors hover:bg-sand disabled:opacity-60"
+              className="btn btn-glass"
             >
               Другой вариант
             </button>
-            <span className="text-xs text-text-muted">
-              Перечитайте и поправьте — это ваш текст, а не помощника
+            <span className="text-sm text-text-muted">
+              Перечитайте и поправьте, если что-то не так
             </span>
           </div>
         </div>
       )}
 
       {state.tips && state.tips.length > 0 && (
-        <div className="animate-fade mt-3 rounded-2xl bg-paper p-4">
-          <div className="text-sm font-semibold text-accent">
+        <div className="animate-fade surface mt-3 p-5">
+          <div className="text-[0.9375rem] font-semibold text-link">
             Чтобы звонили чаще
           </div>
           <ul className="mt-3 space-y-2.5">
             {state.tips.map((tip, index) => (
-              <li key={tip} className="flex gap-3 text-sm leading-relaxed text-text">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
+              <li key={tip} className="flex gap-3 text-[0.9375rem] leading-relaxed text-text">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-link">
                   {index + 1}
                 </span>
                 {tip}

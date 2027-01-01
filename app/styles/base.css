@@ -1,0 +1,95 @@
+@layer base {
+  html {
+    scroll-padding-top: calc(var(--bar) + 1rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-size: 1.0625rem; /* Sofia Sans мельче соседей по кеглю */
+    line-height: 1.5;
+  }
+
+  /* Спокойный синий свет за страницей: стеклу нужно что-то преломлять */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 42rem at 88% -12%, var(--glow-1), transparent 70%),
+      radial-gradient(50rem 40rem at -10% 62%, var(--glow-2), transparent 70%);
+  }
+
+  ::selection { background: var(--accent); color: #fff; }
+
+  /* Телефон не ждёт второго касания: нажатие срабатывает сразу */
+  a, button, [role="button"], label, select, summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled), summary, label:has(input), select { cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+  }
+  /* Фокус после перехода на якорь или открытия окна рамку не рисует */
+  [tabindex="-1"]:focus-visible { outline: none; }
+
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+
+  time, td, .num { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  /* Заголовки: узкий плотный шрифт, крупно и без лишнего воздуха */
+  .display {
+    font-family: var(--font-sofia-condensed), "Arial Narrow", sans-serif;
+    font-weight: 750;
+    letter-spacing: -0.012em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .eyebrow { font-size: 0.9375rem; color: var(--text-muted); }
+  .link {
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: underline transparent;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--fast);
+  }
+  .link:hover { text-decoration-color: currentColor; }
+
+  .page { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: 1rem; }
+  @media (min-width: 48rem) { .page { padding-inline: 1.5rem; } }
+
+  /* Полоса, которую листают пальцем: без видимой прокрутки и без сдвига страницы */
+  .rail {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    padding-block: 0.375rem;
+    margin-block: -0.375rem;
+  }
+  .rail > * { flex: none; }
+
+  .logo {
+    display: block;
+    aspect-ratio: 398.7 / 116;
+    background: url(../brand/logo.svg) center / contain no-repeat;
+  }
+  [data-theme="dark"] .logo { background-image: url(../brand/logo-light.svg); }
+}
+
+/* Синий как цвет текста в тёмной теме светлее, чем как цвет кнопки */
+@layer utilities {
+  .text-accent, .hover\:text-accent:hover,
+  .text-accent-deep, .hover\:text-accent-deep:hover { color: var(--link); }
+}

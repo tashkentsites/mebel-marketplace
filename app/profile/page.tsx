@@ -3,8 +3,11 @@ import { SettingsGroup, SettingsRow } from '@/components/settings-list'
 import {
   IconChart,
   IconDoc,
+  IconExit,
   IconGear,
+  IconHeart,
   IconHelp,
+  IconNews,
   IconOrders,
   IconPanel,
   IconPhotos,
@@ -13,6 +16,7 @@ import {
   IconShield,
   IconStore,
   IconUser,
+  IconUsers,
 } from '@/components/ui-icons'
 import { formatPhone } from '@/lib/constants'
 import { createClient } from '@/lib/supabase/server'
@@ -79,19 +83,12 @@ export default async function ProfilePage() {
           : 'Не заполнена'
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 pb-10">
-      {/* Кто вы */}
-      <div className="flex items-center gap-4 rounded-3xl bg-paper p-5">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-xl font-semibold text-white">
-          {(profile?.full_name ?? user.email ?? 'М').charAt(0).toUpperCase()}
-        </span>
+    <div className="page max-w-3xl! py-6 sm:py-10">
+      <div className="flex items-center gap-4">
+        <span className="avatar display size-18 text-3xl">{(profile?.full_name ?? user.email ?? 'М').charAt(0).toUpperCase()}</span>
         <div className="min-w-0">
-          <div className="display truncate text-lg text-text">
-            {profile?.full_name ?? 'Без имени'}
-          </div>
-          <div className="mt-0.5 truncate text-sm text-text-muted">
-            {profile?.phone ? formatPhone(profile.phone) : user.email}
-          </div>
+          <h1 className="display text-4xl text-text">{profile?.full_name ?? 'Без имени'}</h1>
+          <div className="num mt-1 truncate text-text-muted">{profile?.phone ? formatPhone(profile.phone) : user.email}</div>
         </div>
       </div>
 
@@ -116,8 +113,8 @@ export default async function ProfilePage() {
             label="Заказы"
             badge={newOrders}
           />
-          <SettingsRow href="/dashboard" icon={<IconChart />} label="Аналитика" />
-          <SettingsRow href="/dashboard/clients" icon={<IconRequests />} label="Клиенты" />
+          <SettingsRow href="/dashboard" icon={<IconChart />} label="Сегодня" />
+          <SettingsRow href="/dashboard/clients" icon={<IconUsers />} label="Клиенты" />
           <SettingsRow href="/dashboard/promotion" icon={<IconRocket />} label="Продвижение" />
         </SettingsGroup>
       )}
@@ -126,6 +123,7 @@ export default async function ProfilePage() {
       {!isMaster && (
         <SettingsGroup>
           <SettingsRow href="/account" icon={<IconRequests />} label="Мои заявки" />
+          <SettingsRow href="/favorites" icon={<IconHeart />} label="Любимое" />
           <SettingsRow href="/profile/company" icon={<IconStore />} label="Стать мастером" />
         </SettingsGroup>
       )}
@@ -144,22 +142,15 @@ export default async function ProfilePage() {
       </SettingsGroup>
 
       <SettingsGroup>
-        <SettingsRow href="/news" icon={<IconDoc />} label="Новости" />
+        <SettingsRow href="/news" icon={<IconNews />} label="Новости" />
         <SettingsRow href="/terms" icon={<IconDoc />} label="Условия" />
         <SettingsRow href="/privacy" icon={<IconShield />} label="Конфиденциальность" />
         <SettingsRow href="/profile/help" icon={<IconHelp />} label="Помощь и связь" />
       </SettingsGroup>
 
       <form action={signOut} className="mt-6">
-        <button
-          type="submit"
-          className="press w-full rounded-xl bg-accent py-4 font-semibold text-white transition-colors hover:bg-accent-deep"
-        >
-          Выйти
-        </button>
+        <button type="submit" className="btn btn-glass btn-lg w-full"><IconExit />Выйти</button>
       </form>
-
-      <p className="mt-5 text-center text-xs text-text-muted">Mebel · Ташкент · версия 1.0</p>
     </div>
   )
 }

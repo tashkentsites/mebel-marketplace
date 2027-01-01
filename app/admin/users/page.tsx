@@ -1,7 +1,5 @@
-import Link from 'next/link'
-import { formatPhone } from '@/lib/constants'
 import { requireAdmin } from '@/lib/session'
-import { UserActions } from './user-actions'
+import { UsersView } from './users-view'
 
 export const metadata = { title: 'Аккаунты' }
 
@@ -21,187 +19,33 @@ type AdminUser = {
   clients_count: number
 }
 
-const ROLE_LABEL: Record<string, string> = {
-  admin: 'Администратор',
-  seller: 'Мастер',
-  buyer: 'Покупатель',
-}
+const shortDate = (value: string) =>
+  new Date(value).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Asia/Tashkent' })
 
-const FILTERS = [
-  { value: '', label: 'Все' },
-  { value: 'seller', label: 'Мастера' },
-  { value: 'buyer', label: 'Покупатели' },
-  { value: 'blocked', label: 'Заблокированные' },
-]
-
-function isBlocked(user: AdminUser) {
-  return Boolean(user.banned_until && new Date(user.banned_until) > new Date())
-}
-
-function shortDate(value: string | null) {
-  if (!value) return '—'
-  return new Date(value).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
-}
-
-export default async function AdminUsersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ role?: string }>
-}) {
-  const { role: filter } = await searchParams
+export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
+  const { role } = await searchParams
   const { supabase, user: me } = await requireAdmin()
 
   const { data } = await supabase.rpc('admin_users')
-  const all = (data ?? []) as AdminUser[]
-
-  const users =
-    filter === 'blocked'
-      ? all.filter(isBlocked)
-      : filter
-        ? all.filter((u) => u.role === filter)
-        : all
+  const now = new Date()
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-text">Аккаунты</h1>
-        <p className="mt-2 text-sm text-text-muted">
-          Все, кто зарегистрирован на площадке. Отсюда можно закрыть вход или удалить аккаунт.
-        </p>
-      </div>
-
-      <section className="rounded-3xl bg-paper p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm text-text-muted">
-            Всего: {all.length} · показано: {users.length}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {FILTERS.map((item) => {
-              const active = (filter ?? '') === item.value
-              return (
-                <Link
-                  key={item.label}
-                  href={item.value ? `/admin/users?role=${item.value}` : '/admin/users'}
-                  className={`press rounded-xl px-4 py-2 text-sm transition-colors ${
-                    active
-                      ? 'bg-accent font-semibold text-white'
-                      : 'bg-sand text-text-muted hover:text-text'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-
-        {users.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-line p-12 text-center text-text-muted">
-            Никого нет.
-          </div>
-        ) : (
-          <div className="mt-5 overflow-x-auto">
-            <table className="stack-table w-full lg:min-w-[860px] text-left text-sm">
-              <thead className="text-xs text-text-muted">
-                <tr>
-                  <th className="px-4 py-3 font-normal">Человек</th>
-                  <th className="px-4 py-3 font-normal">Роль</th>
-                  <th className="px-4 py-3 font-normal">Мастерская</th>
-                  <th className="px-4 py-3 font-normal">Регистрация</th>
-                  <th className="px-4 py-3 font-normal">Последний вход</th>
-                  <th className="px-4 py-3"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((user) => {
-                  const blocked = isBlocked(user)
-
-                  return (
-                    <tr
-                      key={user.user_id}
-                      className="border-t border-line transition-colors hover:bg-sand"
-                    >
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-3">
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">
-                            {(user.full_name ?? user.email ?? '?').charAt(0).toUpperCase()}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="font-semibold text-text">
-                              {user.full_name ?? 'Без имени'}
-                              {blocked && (
-                                <span className="ml-2 rounded-full bg-status-error/15 px-2 py-0.5 text-xs font-medium text-status-error">
-                                  Заблокирован
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-0.5 truncate text-xs text-text-muted">
-                              {user.email}
-                              {user.phone && ` · ${formatPhone(user.phone)}`}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="px-4 py-4">
-                        <span
-                          className={`rounded-xl px-3 py-1 text-xs font-medium ${
-                            user.role === 'admin'
-                              ? 'bg-accent-soft text-accent'
-                              : user.role === 'seller'
-                                ? 'bg-accent/20 text-accent'
-                                : 'bg-sand text-text-muted'
-                          }`}
-                        >
-                          {ROLE_LABEL[user.role] ?? user.role}
-                        </span>
-                      </td>
-
-                      <td className={`px-4 py-4 ${user.company_id ? '' : 'max-lg:hidden'}`}>
-                        {user.company_id ? (
-                          <Link
-                            href={`/admin/company/${user.company_id}`}
-                            className="text-text hover:text-accent"
-                          >
-                            {user.company_name}
-                            <span className="block text-xs text-text-muted">
-                              заявок {user.orders_count} · клиентов {user.clients_count}
-                            </span>
-                          </Link>
-                        ) : (
-                          <span className="text-text-muted">—</span>
-                        )}
-                      </td>
-
-                      <td data-label="Регистрация" className="px-4 py-4 text-text-muted">{shortDate(user.created_at)}</td>
-                      <td data-label="Последний вход" className="px-4 py-4 text-text-muted">
-                        {shortDate(user.last_sign_in_at)}
-                      </td>
-
-                      <td className="px-4 py-4">
-                        <UserActions
-                          userId={user.user_id}
-                          name={user.full_name ?? user.email ?? 'аккаунт'}
-                          blocked={blocked}
-                          canManage={user.user_id !== me.id && user.role !== 'admin'}
-                          isMe={user.user_id === me.id}
-                        />
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        <p className="mt-5 text-xs leading-relaxed text-text-muted">
-          Блокировка закрывает вход, но всё содержимое остаётся — доступ можно вернуть.
-          Удаление стирает аккаунт вместе с мастерской, товарами, заявками и клиентами, и вернуть его нельзя.
-          Администраторов ни заблокировать, ни удалить отсюда нельзя — это защита от случайной потери доступа к площадке.
-        </p>
-      </section>
-    </div>
+    <UsersView
+      start={role ?? ''}
+      users={((data ?? []) as AdminUser[]).map((u) => ({
+        id: u.user_id,
+        email: u.email,
+        name: u.full_name,
+        phone: u.phone,
+        role: u.role,
+        created: shortDate(u.created_at),
+        lastSeen: u.last_sign_in_at && shortDate(u.last_sign_in_at),
+        blocked: Boolean(u.banned_until && new Date(u.banned_until) > now),
+        isMe: u.user_id === me.id,
+        company: u.company_id
+          ? { id: u.company_id, name: u.company_name ?? 'Мастерская', orders: u.orders_count, clients: u.clients_count }
+          : null,
+      }))}
+    />
   )
 }

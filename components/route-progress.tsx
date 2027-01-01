@@ -13,12 +13,10 @@ import { useEffect, useState } from 'react'
 export function RouteProgress() {
   const pathname = usePathname()
   const search = useSearchParams()
-  const [loading, setLoading] = useState(false)
-
-  // Адрес сменился — переход закончен
-  useEffect(() => {
-    setLoading(false)
-  }, [pathname, search])
+  const here = `${pathname}?${search}`
+  // Помним, с какого адреса ушли: адрес сменился — переход закончен
+  const [leaving, setLeaving] = useState<string | null>(null)
+  if (leaving && leaving !== here) setLeaving(null)
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
@@ -37,14 +35,14 @@ export function RouteProgress() {
       const next = new URL(href, window.location.origin)
       if (next.pathname === pathname && next.search === window.location.search) return
 
-      setLoading(true)
+      setLeaving(here)
     }
 
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)
-  }, [pathname])
+  }, [pathname, here])
 
-  if (!loading) return null
+  if (!leaving) return null
 
   return (
     <div

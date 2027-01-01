@@ -9,7 +9,6 @@ import { signIn, signUp, type AuthState } from './actions'
 
 const EMPTY: AuthState = {}
 
-/** Поле в тёмной карточке: утопленная площадка, золотая рамка в фокусе */
 function Field({
   label,
   name,
@@ -27,14 +26,12 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-semibold text-text-muted">
-        {label}
-      </span>
+      <span className="label">{label}</span>
       {type === 'password' ? (
         <PasswordInput
           name={name}
           autoComplete={autoComplete ?? 'current-password'}
-          className="w-full rounded-2xl border border-line bg-cream px-5 py-3.5 text-text outline-none transition-shadow duration-200 placeholder:text-text-muted focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
       ) : (
         <input
@@ -43,10 +40,10 @@ function Field({
           required
           placeholder={placeholder}
           autoComplete={autoComplete ?? (name === 'email' ? 'email' : 'on')}
-          className="w-full rounded-2xl border border-line bg-cream px-5 py-3.5 text-text outline-none transition-shadow duration-200 placeholder:text-text-muted focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
       )}
-      {hint && <span className="mt-1.5 block text-xs text-text-muted">{hint}</span>}
+      {hint && <span className="hint">{hint}</span>}
     </label>
   )
 }
@@ -71,31 +68,15 @@ export function AuthForm({
   const pending = isLogin ? signingIn : signingUp
 
   return (
-    <div
-      className={
-        compact
-          ? 'rounded-3xl border border-line bg-paper p-6'
-          : 'rounded-3xl border border-line bg-paper p-7 shadow-[0_24px_60px_rgba(8,12,50,0.35)] sm:p-9'
-      }
-    >
-      {/* Переключатель: утопленная дорожка, приподнятая активная половина */}
-      <div className="mb-8 flex rounded-2xl bg-cream p-1.5">
+    <div className={compact ? 'surface p-5' : 'surface p-5 sm:p-7'}>
+      <div role="tablist" className="segmented mb-6 flex">
         {(
           [
             ['in', dict.auth.signIn],
             ['up', dict.auth.signUp],
           ] as const
         ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setMode(value)}
-            className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-300 ${
-              mode === value
-                ? 'bg-accent text-white'
-                : 'text-text-muted hover:text-text'
-            }`}
-          >
+          <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)}>
             {label}
           </button>
         ))}
@@ -108,26 +89,22 @@ export function AuthForm({
           <Field label={dict.auth.password} name="password" type="password" placeholder="" />
 
           {state.error && (
-            <p className="rounded-xl border border-[#b91c1c]/40 bg-[#b91c1c]/15 px-4 py-3 text-sm text-status-error">
+            <p role="alert" className="note note-error">
               {state.error}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="press w-full rounded-2xl bg-accent py-4 text-sm font-semibold text-white hover:bg-accent-deep transition-opacity duration-200 disabled:opacity-60"
-          >
-            {pending ? dict.auth.signingIn : dict.auth.doSignIn}
+          <button type="submit" disabled={pending} aria-busy={pending || undefined} className="btn btn-primary btn-lg w-full">
+            {dict.auth.doSignIn}
           </button>
 
           {/* Эти ссылки уводят на страницы большого сайта — внутри Telegram прячем */}
           {!compact && (
-            <div className="flex items-center justify-between text-sm">
-              <Link href="/auth/code" className="text-accent hover:underline">
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <Link href="/auth/code" className="link inline-flex min-h-11 items-center">
                 {dict.auth.codeLogin}
               </Link>
-              <Link href="/auth/reset" className="text-text-muted hover:text-text">
+              <Link href="/auth/reset" className="link inline-flex min-h-11 items-center">
                 {dict.auth.forgot}
               </Link>
             </div>
@@ -163,19 +140,19 @@ export function AuthForm({
             Ссылки открываются в новой вкладке, чтобы заполненная форма
             не потерялась, пока он читает условия.
           */}
-          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-cream p-4">
+          <label className="well flex cursor-pointer items-start gap-3 p-4">
             <input
               type="checkbox"
               name="terms"
               required
-              className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
+              className="check mt-0.5"
             />
-            <span className="text-sm leading-relaxed text-text-muted">
+            <span className="text-text">
               {dict.auth.terms}{' '}
               <Link
                 href="/terms"
                 target="_blank"
-                className="font-semibold text-accent underline hover:text-accent-deep"
+                className="link"
               >
                 {dict.auth.termsLink}
               </Link>{' '}
@@ -183,7 +160,7 @@ export function AuthForm({
               <Link
                 href="/privacy"
                 target="_blank"
-                className="font-semibold text-accent underline hover:text-accent-deep"
+                className="link"
               >
                 {dict.auth.privacyLink}
               </Link>
@@ -191,31 +168,27 @@ export function AuthForm({
           </label>
 
           {state.error && (
-            <p className="rounded-xl border border-[#b91c1c]/40 bg-[#b91c1c]/15 px-4 py-3 text-sm text-status-error">
+            <p role="alert" className="note note-error">
               {state.error}
             </p>
           )}
           {state.message && (
-            <p className="rounded-xl border border-line bg-cream px-4 py-3 text-sm text-text">
+            <p role="status" className="note note-done">
               {state.message}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="press w-full rounded-2xl bg-accent py-4 text-sm font-semibold text-white hover:bg-accent-deep transition-opacity duration-200 disabled:opacity-60"
-          >
-            {pending ? dict.auth.creating : dict.auth.createAccount}
+          <button type="submit" disabled={pending} aria-busy={pending || undefined} className="btn btn-primary btn-lg w-full">
+            {dict.auth.createAccount}
           </button>
 
-          <p className="text-center text-xs leading-relaxed text-text-muted">
+          <p className="text-center text-text-muted">
             {role === 'buyer' ? dict.auth.freeBuyer : dict.auth.freeSeller}
           </p>
         </form>
       )}
 
-      <div className="mt-8 [&_button]:rounded-2xl [&_button]:border-line [&_button]:bg-paper [&_button]:text-text [&_span]:bg-line">
+      <div className="mt-7">
         <OAuthButtons next={next} />
       </div>
     </div>

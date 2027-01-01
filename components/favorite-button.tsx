@@ -42,9 +42,7 @@ export function FavoriteButton({
           await toggleFavorite(data)
         })
       }}
-      className={`press flex items-center justify-center rounded-full backdrop-blur transition-colors duration-200 ${
-        big ? 'size-11' : 'size-9'
-      } ${optimistic ? 'bg-accent text-white' : 'bg-paper/85 text-text-muted hover:text-accent'}`}
+      className={`btn btn-icon ${optimistic ? 'btn-primary' : 'btn-glass'} ${big ? '[--btn-h:3.25rem]!' : ''}`}
     >
       <svg
         viewBox="0 0 24 24"

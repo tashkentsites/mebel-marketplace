@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { closeSupportTicket } from '@/app/admin/actions'
 import { SubmitButton } from '@/components/submit-button'
+import { ScreenTitle } from '@/components/ui/states'
+import { IconBack } from '@/components/ui-icons'
 import { requireAdmin } from '@/lib/session'
 import { cleanMessages, messageTime, type SupportStatus } from '@/lib/support'
 import { AdminReply } from './admin-reply'
@@ -9,7 +11,7 @@ import { AdminReply } from './admin-reply'
 export const metadata = { title: 'Разговор' }
 
 const STATE: Record<SupportStatus, string> = {
-  ai: 'Отвечает помощник. Напишете вы — он замолчит.',
+  ai: 'Отвечает помощник. Напишете вы, и он замолчит.',
   open: 'Человек ждёт вашего ответа.',
   answered: 'Вы ответили.',
   done: 'Разговор закрыт. Можно написать ещё, он откроется снова.',
@@ -41,62 +43,32 @@ export default async function AdminSupportThread({ params }: { params: Promise<{
 
   return (
     <div className="max-w-3xl">
-      <Link href="/admin/support" className="inline-flex min-h-9 items-center text-sm text-accent">
-        ← Все разговоры
-      </Link>
+      <Link href="/admin/support" prefetch={false} className="link mb-2 inline-flex min-h-11 items-center gap-1"><IconBack className="size-5" />Все разговоры</Link>
 
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-text [overflow-wrap:anywhere]">
-            {person?.full_name || contact || 'Гость'}
-          </h1>
-          <p className="mt-1 text-sm text-text-muted">{STATE[status] ?? ''}</p>
-          {contact && (
-            <p className="mt-1 text-sm text-text-muted">
-              {mail ? 'Почта: ' : 'Телефон: '}
-              <a
-                href={mail ? `mailto:${contact}` : `tel:${contact.replace(/[^\d+]/g, '')}`}
-                className="underline underline-offset-4 [overflow-wrap:anywhere]"
-              >
-                {contact}
-              </a>
-            </p>
-          )}
-        </div>
+      <ScreenTitle title={<span className="[overflow-wrap:anywhere]">{person?.full_name || contact || 'Гость'}</span>} text={STATE[status]}>
+        {contact && (
+          <a href={mail ? `mailto:${contact}` : `tel:${contact.replace(/[^\d+]/g, '')}`} className="btn btn-glass max-w-full [overflow-wrap:anywhere]">{contact}</a>
+        )}
         {status !== 'done' && (
           <form action={closeSupportTicket}>
             <input type="hidden" name="id" value={ticket.id} />
-            <SubmitButton pendingLabel="Закрываем…" className="rounded-xl bg-sand px-4 py-2.5 text-sm text-text hover:bg-accent-soft">
-              Закрыть разговор
-            </SubmitButton>
+            <SubmitButton className="btn btn-glass">Закрыть разговор</SubmitButton>
           </form>
         )}
-      </div>
+      </ScreenTitle>
 
-      <div className="mt-5 rounded-3xl bg-paper">
-        <div className="space-y-3 p-4 sm:p-5">
+      <div className="surface overflow-hidden">
+        <div className="space-y-3 p-4 sm:p-6">
           {messages.map((m, i) => (
-            <div key={i} className={`flex ${m.role === 'admin' ? 'justify-end' : 'justify-start'}`}>
-              <div
-                className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                  m.role === 'admin'
-                    ? 'bg-accent text-white'
-                    : m.role === 'user'
-                      ? 'bg-accent-soft text-text'
-                      : 'border border-line text-text-muted'
-                }`}
-              >
-                <div className="mb-0.5 text-xs opacity-75">
-                  {m.role === 'admin' ? 'Вы' : m.role === 'user' ? 'Человек' : 'Помощник'}
-                  {messageTime(m.at) && ` · ${messageTime(m.at)}`}
-                </div>
-                <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.text}</p>
+            <div key={i} className={`bubble ${m.role === 'admin' ? 'bubble-me' : m.role === 'user' ? 'bubble-accent' : ''}`}>
+              <div className="num text-sm opacity-80">
+                {m.role === 'admin' ? 'Вы' : m.role === 'user' ? 'Человек' : 'Помощник'}
+                {messageTime(m.at) && `, ${messageTime(m.at)}`}
               </div>
+              {m.text}
             </div>
           ))}
-          {ticket.admin_note && (
-            <p className="text-xs text-text-muted">Ваша заметка: {ticket.admin_note}</p>
-          )}
+          {ticket.admin_note && <p className="text-text-muted">Ваша заметка: {ticket.admin_note}</p>}
         </div>
         <AdminReply id={ticket.id} count={messages.length} />
       </div>

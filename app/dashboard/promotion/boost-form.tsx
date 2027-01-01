@@ -11,11 +11,9 @@ export function BoostForm({ products }: { products: { id: number; title: string 
   const [state, action, pending] = useActionState(requestBoost, EMPTY)
 
   return (
-    <form action={action} className="rounded-3xl bg-paper p-6">
+    <form action={action} className="surface p-5 sm:p-7">
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold text-text-muted">
-          Тариф
-        </legend>
+        <legend className="label">Тариф</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           {Object.entries(BOOST_PLANS).map(([key, plan], index) => (
             <label key={key} className="cursor-pointer">
@@ -26,9 +24,9 @@ export function BoostForm({ products }: { products: { id: number; title: string 
                 defaultChecked={index === 0}
                 className="peer sr-only"
               />
-              <span className="rounded-xl block border border-line p-4 transition-colors peer-checked:border-accent peer-checked:bg-accent/10">
+              <span className="well block rounded-3xl! p-5 transition-shadow peer-checked:bg-accent-soft peer-checked:shadow-[inset_0_0_0_2px_var(--link)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-link">
                 <span className="block font-semibold">{plan.label}</span>
-                <span className="display mt-2 block text-lg text-accent-deep">
+                <span className="display num mt-1 block text-3xl text-text">
                   {formatPrice(plan.amount)}
                 </span>
               </span>
@@ -38,12 +36,10 @@ export function BoostForm({ products }: { products: { id: number; title: string 
       </fieldset>
 
       <label className="mt-6 block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          Что поднимаем
-        </span>
+        <span className="label">Что поднимаем</span>
         <select
           name="product_id"
-          className="w-full rounded-3xl bg-paper px-4 py-2.5 outline-none focus:border-accent sm:max-w-md"
+          className="field sm:max-w-md"
         >
           <option value="">Всю мастерскую</option>
           {products.map((product) => (
@@ -55,20 +51,21 @@ export function BoostForm({ products }: { products: { id: number; title: string 
       </label>
 
       {state.error && (
-        <p className="rounded-xl mt-5 border border-[#b91c1c]/40 bg-[#b91c1c]/15 px-3 py-2 text-sm text-status-error">
+        <p className="note note-error mt-5">
           {state.error}
         </p>
       )}
       {state.message && (
-        <p className="rounded-xl mt-5 border border-line bg-cream px-3 py-2 text-sm">{state.message}</p>
+        <p className="note note-done mt-5">{state.message}</p>
       )}
 
       <button
         type="submit"
         disabled={pending}
-        className="rounded-xl mt-6 bg-accent px-7 py-3 font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60"
+        aria-busy={pending || undefined}
+        className="btn btn-primary btn-lg mt-6 max-sm:w-full"
       >
-        {pending ? 'Отправляем…' : 'Заказать продвижение'}
+        Заказать продвижение
       </button>
     </form>
   )

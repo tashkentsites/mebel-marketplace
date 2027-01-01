@@ -1,0 +1,25 @@
+@keyframes typing { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; translate: 0 -3px; } }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes fade-up { from { opacity: 0; translate: 0 10px; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop { 40% { scale: 1.28; } }
+@keyframes flash-field { from { box-shadow: 0 0 0 3px var(--link); } to { box-shadow: 0 0 0 3px transparent; } }
+@keyframes route-bar { 0% { width: 0; } 40% { width: 55%; } 80% { width: 82%; } 100% { width: 92%; } }
+
+.animate-page { animation: fade-in 0.28s ease-out; }
+.animate-fade { animation: fade-up var(--base) var(--ease-ios); }
+.pop { animation: pop 0.35s var(--ease-ios); }
+.flash { animation: flash-field 1.2s var(--ease-ios) both; }
+.route-bar { animation: route-bar 2.4s var(--ease-ios) forwards; }
+.press { transition: scale var(--base) var(--ease-spring); }
+.press:active { scale: 0.97; }
+
+/* Уважаем настройку «меньше движения» */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useActionState, useState } from 'react'
 import { PhotoPicker } from '@/components/photo-picker'
 import { AttributesFields } from './attributes-fields'
+import { IconChevron } from '@/components/ui-icons'
 import { PRODUCT_TYPES } from '@/lib/constants'
 import type { Category, Product, ProductImage } from '@/lib/types'
 import { saveProduct, type FormState } from './actions'
@@ -14,42 +15,36 @@ const EMPTY: FormState = {}
 /** Что нужно, чтобы работа прошла проверку с первого раза. */
 function Rules({ editing }: { editing: boolean }) {
   return (
-    <div className="rounded-3xl border border-line bg-cream p-5">
-      <div className="font-semibold text-text">
-        {editing ? 'После изменений работа снова пройдёт проверку' : 'Работа пройдёт проверку'}
+    <details className="note group/r" open={!editing}>
+      <summary className="flex min-h-8 items-center justify-between gap-3 font-semibold">
+        {editing ? 'После изменений работа снова пройдёт проверку' : 'Как пройти проверку с первого раза'}
+        <IconChevron className="size-5 rotate-90 text-text-muted transition-transform duration-200 group-open/r:-rotate-90" />
+      </summary>
+      <div className="grid gap-x-8 gap-y-4 pt-3 sm:grid-cols-2">
+        <div>
+          <div className="font-semibold text-status-done">Пройдёт сразу</div>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5">
+            <li>Свои фото готовой работы, хотя бы одно</li>
+            <li>Понятное название: «Кухня под ваш размер»</li>
+            <li>Настоящая цена целиком: 4 500 000, а не 4500</li>
+            <li>Описание своими словами, можно коротко</li>
+            <li>Материал, стиль, цвет и размеры: по ним ищут</li>
+          </ul>
+        </div>
+        <div>
+          <div className="font-semibold text-status-error">Не пройдёт</div>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5">
+            <li>Без фотографий или с чужими фото из интернета</li>
+            <li>Телефон или ссылка в тексте: ваш номер и так открывается кнопкой</li>
+            <li>НАЗВАНИЕ ЗАГЛАВНЫМИ и «Дёшево!!!»</li>
+            <li>Не мебель</li>
+          </ul>
+        </div>
       </div>
-      <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-        Сначала её смотрит автоматическая проверка — обычно это занимает несколько секунд.
-        Спорное уходит администратору, это до одного дня.
+      <p className="mt-4 text-text-muted">
+        Проверка автоматическая и занимает несколько секунд. Спорное и первые две работы новой мастерской смотрит человек, это до одного дня.
       </p>
-
-      <div className="mt-4 text-sm font-semibold text-text-muted">
-        Пройдёт сразу
-      </div>
-      <ul className="mt-2 space-y-1.5 text-sm text-text">
-        <li>· Свои фотографии готовой работы — хотя бы одна, лучше несколько</li>
-        <li>· Понятное название: «Кухня под ваш размер», «Шкаф-купе в нишу»</li>
-        <li>· Настоящая цена. Пишите полностью: 4 500 000, а не 4500</li>
-        <li>· Описание своими словами. Коротко — тоже нормально</li>
-        <li>· Заполненные характеристики: материал, стиль, цвет, размеры — по ним клиенты ищут</li>
-      </ul>
-
-      <div className="mt-4 text-sm font-semibold text-status-error">
-        Не пройдёт
-      </div>
-      <ul className="mt-2 space-y-1.5 text-sm text-text">
-        <li>· Без фотографий</li>
-        <li>· Телефон, Telegram, Instagram или ссылка в тексте — клиенты и так видят ваш номер кнопкой «Показать номер»</li>
-        <li>· НАЗВАНИЕ ЗАГЛАВНЫМИ и «Дёшево!!!»</li>
-        <li>· Чужие фотографии из интернета</li>
-        <li>· Не мебель</li>
-      </ul>
-
-      <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-text-muted">
-        Первые две работы новой мастерской смотрит человек, даже если замечаний нет.
-        Дальше ваши работы проходят проверку сами и появляются в каталоге почти сразу.
-      </p>
-    </div>
+    </details>
   )
 }
 
@@ -68,7 +63,7 @@ export function ProductForm({
   )
 
   return (
-    <form action={action} className="space-y-6 rounded-3xl bg-paper p-6">
+    <form action={action} className="surface max-w-3xl space-y-6 p-5 sm:p-7">
       {product && <input type="hidden" name="id" value={product.id} />}
       <input type="hidden" name="images" value={JSON.stringify(images)} />
 
@@ -84,34 +79,29 @@ export function ProductForm({
       <PhotoPicker saved={images} onChangeSaved={setImages} />
 
       {images.length === 0 && (
-        <p className="rounded-2xl bg-status-process/15 px-4 py-3 text-sm text-status-process">
-          Без фото карточку почти никто не открывает. Добавьте хотя бы одну — лучше готовую
-          работу у клиента дома.
+        <p className="note note-process">
+          Без фото карточку почти никто не открывает. Добавьте хотя бы одно, лучше дома у клиента.
         </p>
       )}
 
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          Название
-        </span>
+        <span className="label">Название</span>
         <input
           name="title"
           required
           defaultValue={product?.title ?? ''}
           placeholder="Например: Кухня из массива дуба"
-          className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none transition-colors focus:border-accent"
+          className="field"
         />
       </label>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            Категория
-          </span>
+          <span className="label">Категория</span>
           <select
             name="category_id"
             defaultValue={product?.category_id ?? ''}
-            className="w-full rounded-3xl bg-paper px-4 py-2.5 outline-none transition-colors focus:border-accent"
+            className="field"
           >
             <option value="">Не выбрана</option>
             {categories.map((category) => (
@@ -123,20 +113,18 @@ export function ProductForm({
         </label>
 
         <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold text-text-muted">
-            Тип
-          </legend>
+          <legend className="label">Тип</legend>
           <div className="flex gap-2">
             {Object.entries(PRODUCT_TYPES).map(([value, label]) => (
-              <label key={value} className="flex-1 cursor-pointer">
+              <label key={value}>
                 <input
                   type="radio"
                   name="type"
                   value={value}
                   defaultChecked={(product?.type ?? 'ready_made') === value}
-                  className="peer sr-only"
+                  className="sr-only"
                 />
-                <span className="rounded-xl block border border-line px-4 py-2.5 text-center text-sm transition-colors peer-checked:border-accent peer-checked:bg-accent peer-checked:font-semibold peer-checked:text-white">
+                <span className="chip">
                   {label}
                 </span>
               </label>
@@ -145,35 +133,31 @@ export function ProductForm({
         </fieldset>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            Цена, сум
-          </span>
+          <span className="label">Цена, сум</span>
           <input
             name="price"
             inputMode="numeric"
             defaultValue={product?.price ?? ''}
             placeholder="12000000"
-            className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none transition-colors focus:border-accent"
+            className="field"
           />
-          <label className="mt-2 flex items-center gap-2 text-sm">
+          <label className="mt-1 flex min-h-11 items-center gap-2.5">
             <input
               type="checkbox"
               name="price_from"
               defaultChecked={product?.price_from ?? true}
-              className="size-4 accent-[var(--accent)]"
+              className="check"
             />
-            Показывать как «от» — для мебели на заказ
+            Показывать как «от», для мебели на заказ
           </label>
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            Показ в каталоге
-          </span>
+          <span className="label">Показ в каталоге</span>
           <select
             name="status"
             defaultValue={product?.status === 'pending' ? 'active' : (product?.status ?? 'active')}
-            className="w-full rounded-3xl bg-paper px-4 py-2.5 outline-none transition-colors focus:border-accent"
+            className="field"
           >
             <option value="active">Показывать</option>
             <option value="hidden">Спрятать</option>
@@ -184,9 +168,9 @@ export function ProductForm({
             Без этой строки мастер сохранит работу, не найдёт её в каталоге
             и решит, что сайт сломался.
           */}
-          <span className="mt-1.5 block text-xs leading-relaxed text-text-muted">
+          <span className="hint">
             {product?.moderated
-              ? 'Если поменять название, цену, описание или фото — работа снова уйдёт на проверку.'
+              ? 'Если поменять название, цену, описание или фото, работа снова уйдёт на проверку.'
               : 'Новая работа появится в каталоге после проверки. Обычно это занимает день.'}
           </span>
         </label>
@@ -195,20 +179,18 @@ export function ProductForm({
       <AttributesFields value={product?.attributes} />
 
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          Описание
-        </span>
+        <span className="label">Описание</span>
         <textarea
           name="description"
           rows={5}
           defaultValue={product?.description ?? ''}
           placeholder="Материалы, размеры, сроки изготовления, что входит в цену"
-          className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none transition-colors focus:border-accent"
+          className="field"
         />
       </label>
 
       {state.error && (
-        <p className="rounded-xl border border-[#b91c1c]/40 bg-[#b91c1c]/15 px-3 py-2 text-sm text-status-error">
+        <p className="note note-error">
           {state.error}
         </p>
       )}
@@ -217,13 +199,14 @@ export function ProductForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-xl bg-accent px-7 py-3 font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60"
+          aria-busy={pending || undefined}
+          className="btn btn-primary btn-lg"
         >
-          {pending ? 'Сохраняем…' : 'Сохранить'}
+          Сохранить
         </button>
         <Link
           href="/dashboard/products"
-          className="rounded-xl border border-line px-7 py-3 font-semibold text-text-muted transition-colors hover:border-accent hover:text-text"
+          className="btn btn-glass btn-lg"
         >
           Отмена
         </Link>

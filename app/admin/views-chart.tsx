@@ -1,78 +1,86 @@
+'use client'
+
+import { useState } from 'react'
+
 type Day = { day: string; views: number }
 
-const WEEKDAYS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб']
+const name = (day: string, weekday: 'short' | 'long' = 'short') =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('ru-RU', { weekday, day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-/**
- * Посещения по дням. Тёмная карточка, столбики, последний день выделен золотом —
- * так сразу видно сегодняшний результат на фоне двух недель.
- */
+/** Ближайшее круглое число сверху: шкала 0, 50, 100, а не 0, 37, 74 */
+function roundUp(value: number) {
+  const step = 10 ** Math.floor(Math.log10(Math.max(1, value)))
+  return [1, 2, 4, 5, 10].map((k) => k * step).find((v) => v >= value) ?? value
+}
+
+/** Посещения за две недели. Наведите или нажмите на день, сверху встанет его число. */
 export function ViewsChart({ days }: { days: Day[] }) {
-  const max = Math.max(1, ...days.map((d) => d.views))
+  const [picked, setPicked] = useState<number | null>(null)
   const total = days.reduce((sum, d) => sum + d.views, 0)
-  const half = Math.round(max / 2)
+  const top = roundUp(Math.max(2, ...days.map((d) => d.views)))
+  const chosen = picked === null ? null : days[picked]
 
   return (
-    <div className="rounded-3xl bg-paper p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="text-sm text-text-muted">Посещения площадки</div>
-          <div className="mt-1 text-3xl font-semibold text-text">{total}</div>
-          <div className="mt-1 text-xs text-text-muted">за последние {days.length} дней</div>
-        </div>
-        <div className="flex items-center gap-4 text-xs text-text-muted">
-          <span className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-line" /> дни
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-accent" /> сегодня
-          </span>
-        </div>
-      </div>
+    <section className="surface p-5 sm:p-6">
+      <h2 className="text-text-muted">Открывали страницы мастеров и работ</h2>
+      <p aria-live="polite" className="mt-1 flex flex-wrap items-baseline gap-x-3">
+        <span className="display num text-5xl text-text">{(chosen?.views ?? total).toLocaleString('ru-RU')}</span>
+        <span className="text-text-muted">{chosen ? name(chosen.day, 'long') : 'за две недели'}</span>
+      </p>
 
       {total === 0 ? (
-        <p className="mt-8 text-sm text-text-muted">
-          Пока никто не заходил. Цифры появятся, как только люди начнут открывать
-          страницы мастеров и товаров.
-        </p>
+        <p className="mt-6 text-text-muted">Пока никто не заходил. Столбики появятся с первым посетителем.</p>
       ) : (
-        <div className="mt-7 flex gap-3">
-          {/* Шкала слева — как на приборной панели */}
-          <div className="flex h-40 w-8 shrink-0 flex-col justify-between pb-6 text-right text-[0.625rem] text-text-muted">
-            <span>{max}</span>
-            <span>{half}</span>
-            <span>0</span>
-          </div>
-
-          <div
-            className="flex h-40 flex-1 items-end gap-1.5"
-            role="img"
-            aria-label={`Посещения по дням, всего ${total}`}
-          >
-            {days.map((day, index) => {
-              const height = Math.round((day.views / max) * 100)
-              const last = index === days.length - 1
-              const date = new Date(day.day)
-
-              return (
-                <div key={day.day} className="group flex flex-1 flex-col items-center gap-2">
-                  <div className="relative flex w-full flex-1 items-end">
-                    <div
-                      className={`w-full rounded-md transition-all duration-500 ${
-                        last ? 'bg-accent' : 'bg-sand group-hover:bg-line'
-                      }`}
-                      style={{ height: `${Math.max(height, 4)}%` }}
+        <>
+          <div className="mt-6 grid grid-cols-[auto_1fr] gap-x-3">
+            <div aria-hidden className="num relative h-44 w-9 text-right text-sm text-text-muted">
+              {[top, top / 2, 0].map((v, i) => (
+                <span key={v} className="absolute right-0 -translate-y-1/2" style={{ top: `${i * 50}%` }}>{v.toLocaleString('ru-RU')}</span>
+              ))}
+            </div>
+            <div className="relative h-44" onMouseLeave={() => setPicked(null)}>
+              {[0, 50, 100].map((y) => <span key={y} aria-hidden className="absolute inset-x-0 h-px bg-line" style={{ top: `${y}%` }} />)}
+              <div className="absolute inset-0 flex">
+                {days.map((d, i) => (
+                  <button
+                    key={d.day}
+                    type="button"
+                    aria-label={`${name(d.day, 'long')}: ${d.views}`}
+                    onMouseEnter={() => setPicked(i)}
+                    onFocus={() => setPicked(i)}
+                    onBlur={() => setPicked(null)}
+                    onClick={() => setPicked(i)}
+                    className="flex h-full flex-1 items-end justify-center rounded-sm"
+                  >
+                    <span
+                      className={`block w-full max-w-6 rounded-t-[4px] transition-colors duration-150 ${picked === null || picked === i ? 'bg-accent' : 'bg-accent/35'}`}
+                      style={{ height: `${(d.views / top) * 100}%`, marginInline: '1px' }}
                     />
-                    <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-lg bg-text px-2 py-0.5 text-xs font-semibold text-cream opacity-0 transition-opacity group-hover:opacity-100">
-                      {day.views}
-                    </span>
-                  </div>
-                  <span className="text-[0.625rem] text-text-muted">{WEEKDAYS[date.getDay()]}</span>
-                </div>
-              )
-            })}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div aria-hidden className="num col-start-2 mt-2 flex text-sm text-text-muted">
+              {days.map((d, i) => (
+                <span key={d.day} className={`flex-1 text-center ${(days.length - 1 - i) % 2 ? 'max-sm:invisible' : ''} ${picked === i ? 'font-semibold text-text' : ''}`}>{Number(d.day.slice(8))}</span>
+              ))}
+            </div>
           </div>
-        </div>
+          <details className="mt-4">
+            <summary className="link inline-flex min-h-11 items-center">Числами</summary>
+            <table className="num w-full max-w-sm">
+              <tbody>
+                {days.toReversed().map((d) => (
+                  <tr key={d.day} className="border-b border-line last:border-0">
+                    <th scope="row" className="py-2 text-left font-normal text-text-muted">{name(d.day)}</th>
+                    <td className="py-2 text-right">{d.views.toLocaleString('ru-RU')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </>
       )}
-    </div>
+    </section>
   )
 }

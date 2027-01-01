@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { ScreenTitle } from '@/components/ui/states'
 import { getSellerContext } from '@/lib/session'
 import type { Category } from '@/lib/types'
 import { ProductForm } from '../product-form'
@@ -17,7 +18,7 @@ export default async function NewProductPage() {
 
   return (
     <div>
-      <h2 className="display mb-7 text-xl">Новая мебель</h2>
+      <ScreenTitle title="Новая мебель" />
       <ProductForm categories={(data ?? []) as Category[]} />
     </div>
   )

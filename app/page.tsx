@@ -1,7 +1,10 @@
 import Link from 'next/link'
-import { CabinetWall } from '@/components/cabinet-wall'
+import { ColorLens } from '@/components/color-lens'
 import { FurniturePicture } from '@/components/furniture-picture'
-import { ProductCard } from '@/components/product-card'
+import { ProductCard, ProductGrid } from '@/components/product-card'
+import { ButtonLink } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/states'
+import { IconSearch } from '@/components/ui-icons'
 import { FALLBACK_CATEGORIES } from '@/lib/constants'
 import { getDictionary } from '@/lib/locale'
 import { getFavoriteIds } from '@/lib/favorites'
@@ -73,75 +76,98 @@ export default async function HomePage() {
 
   return (
     <>
-      <CabinetWall dict={dict} categories={categoryLinks} />
+      <section className="page pt-6 sm:pt-10 lg:pt-14">
+        <div className="grid grid-cols-1 items-start gap-x-12 gap-y-7 lg:grid-cols-[5fr_7fr]">
+          <div className="lg:pt-6">
+            <h1 className="display text-[clamp(2.75rem,6.4vw,5.5rem)] leading-[0.94]! text-text">
+              {dict.home.titleTop} {dict.home.titleAccent}
+            </h1>
+            <p className="mt-5 max-w-md text-lg text-text-muted">{dict.home.lead}</p>
+
+            <form action="/catalog" role="search" className="glass mt-7 flex max-w-lg items-center rounded-full! p-1.5">
+              <input
+                type="search"
+                name="q"
+                enterKeyHint="search"
+                placeholder={dict.home.searchPlaceholder}
+                aria-label={dict.home.searchLabel}
+                className="min-h-12 min-w-0 flex-1 rounded-full bg-transparent pl-5 pr-2 text-[1.0625rem] outline-none placeholder:text-text-muted"
+              />
+              <button type="submit" aria-label={dict.common.search} className="btn btn-primary btn-icon [--btn-h:3rem]! sm:w-auto! sm:px-6!">
+                <IconSearch className="size-5 sm:hidden" />
+                <span className="max-sm:hidden">{dict.common.search}</span>
+              </button>
+            </form>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link href="/catalog?type=ready_made" prefetch={false} className="chip">{dict.home.readyTitle}</Link>
+              <Link href="/catalog?type=custom_order" prefetch={false} className="chip">{dict.home.customTitle}</Link>
+            </div>
+          </div>
+
+          <ColorLens
+            scenes={categoryLinks}
+            texts={{
+              hint: dict.home.lensHint,
+              label: dict.home.lensLabel,
+              color: dict.home.lensColor,
+              fill: dict.home.lensFill,
+              reset: dict.home.lensReset,
+              watch: dict.home.watch,
+              colors: dict.home.colors,
+            }}
+          />
+        </div>
+      </section>
 
       {/* Мебель мастеров — главное, ради чего человек открыл площадку */}
-      <section className="mx-auto max-w-6xl px-4 pb-14 pt-10">
-        <div className="mb-5 flex items-end justify-between gap-3">
-          <h2 className="display text-2xl text-text sm:text-3xl">{dict.home.freshTitle}</h2>
-          <Link href="/catalog" className="text-sm font-semibold text-accent hover:underline">
+      <section className="page mt-16 sm:mt-24">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <h2 className="display text-4xl text-text sm:text-5xl">{dict.home.freshTitle}</h2>
+          <Link href="/catalog" prefetch={false} className="link inline-flex min-h-11 items-center">
             {dict.home.allCatalog}
           </Link>
         </div>
 
         {products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+          <ProductGrid count={products.length}>
             {products.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 favorite={favorites.has(product.id)}
-                large={index === 0}
+                // Крупная первая карточка держит сетку, когда работ хватает на два ряда
+                large={index === 0 && products.length >= 5}
               />
             ))}
-          </div>
+          </ProductGrid>
         ) : (
-          <div className="rounded-3xl border border-dashed border-line bg-paper p-12 text-center">
-            <FurniturePicture slug="bedroom-living" className="mx-auto h-auto w-full max-w-sm" />
-            <p className="mt-5 text-text-muted">{dict.home.empty}</p>
-            <Link
-              href="/dashboard"
-              className="press mt-5 inline-block rounded-xl bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-deep"
-            >
-              {dict.home.emptyAction}
-            </Link>
-          </div>
+          <EmptyState title={dict.home.empty}>
+            <ButtonLink href="/dashboard" look="primary">{dict.home.emptyAction}</ButtonLink>
+          </EmptyState>
         )}
       </section>
 
-      {/* Две стороны площадки. Вошедшему это не нужно — он уже внутри. */}
+      {/* Две стороны площадки. Вошедшему это не нужно: он уже внутри. */}
       {!signedIn && (
-        <section className="wall">
-          <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-[3px] py-[3px] lg:grid-cols-[8fr_5fr]">
-            {/* Мастерам — открытая полка: здесь будет их работа */}
-            <div className="oak-inside px-6 py-12 sm:px-12 sm:py-16">
-              <h2 className="display max-w-xl text-3xl leading-[1.05] sm:text-5xl">
-                {dict.banner.sellerTitle}
-              </h2>
-              <p className="mt-5 max-w-lg text-lg leading-relaxed">{dict.banner.sellerText}</p>
-              <Link
-                href="/auth"
-                className="press mt-8 inline-block rounded-xl bg-oak-ink px-7 py-4 text-center font-semibold text-white"
-              >
-                {dict.banner.sellerAction}
-              </Link>
-              <p className="mt-3 text-sm">{dict.banner.sellerNote}</p>
+        <section className="page mt-20 grid gap-4 sm:mt-28 lg:grid-cols-[7fr_5fr]">
+          <div className="relative isolate overflow-hidden rounded-4xl bg-[#21409a] text-white">
+            <FurniturePicture slug="office" className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_50%]" />
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#19327c_38%,rgb(33_64_154/0.72)_62%,rgb(33_64_154/0.15))] max-sm:bg-[#19327ce6]" />
+            <div className="max-w-lg px-6 py-10 sm:px-10 sm:py-14">
+              <h2 className="display text-4xl sm:text-5xl">{dict.banner.sellerTitle}</h2>
+              <p className="mt-4 text-lg text-white/90">{dict.banner.sellerText}</p>
+              <Link href="/auth" prefetch={false} className="btn btn-light btn-lg mt-8">{dict.banner.sellerAction}</Link>
+              <p className="mt-4 text-white/90">{dict.banner.sellerNote}</p>
             </div>
+          </div>
 
-            <div className="front flex flex-col justify-center px-6 py-12 sm:px-10">
-              <h2 className="display text-2xl leading-tight text-text">{dict.banner.buyerTitle}</h2>
-              <p className="mt-4 leading-relaxed text-text-muted">{dict.home.buyText}</p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Link
-                  href="/auth?role=buyer"
-                  className="press rounded-xl bg-[#fcfbf8] px-6 py-3.5 font-semibold text-[#1b2f6c]"
-                >
-                  {dict.home.buyAction}
-                </Link>
-                <Link href="/about" className="font-semibold text-text underline underline-offset-4">
-                  {dict.about.howTitle}
-                </Link>
-              </div>
+          <div className="surface flex flex-col rounded-4xl! px-6 py-10 sm:px-10 sm:py-14">
+            <h2 className="display text-3xl text-text">{dict.banner.buyerTitle}</h2>
+            <p className="mt-4 text-text-muted">{dict.home.buyText}</p>
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-8">
+              <ButtonLink href="/auth?role=buyer" look="glass">{dict.home.buyAction}</ButtonLink>
+              <ButtonLink href="/about" look="quiet">{dict.about.howTitle}</ButtonLink>
             </div>
           </div>
         </section>

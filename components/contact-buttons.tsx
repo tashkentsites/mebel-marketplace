@@ -44,7 +44,7 @@ export function ContactButtons({
   productId,
   telegram,
   instagram,
-  size = 'large',
+  wide = false,
 }: {
   dict: Dict
   companyId: number
@@ -53,16 +53,14 @@ export function ContactButtons({
   productId?: number | null
   telegram?: string | null
   instagram?: string | null
-  size?: 'large' | 'small'
+  /** В узкой колонке: номер на всю ширину, мессенджеры под ним */
+  wide?: boolean
 }) {
   const tg = telegramHref(telegram ?? null)
   const ig = instagramHref(instagram ?? null)
 
-  const big = size === 'large'
-  const base = big ? 'px-6 py-3 text-base' : 'px-4 py-2 text-sm'
-
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap gap-2">
       {hasPhone && (
         <PhoneReveal
           companyId={companyId}
@@ -70,30 +68,18 @@ export function ContactButtons({
           labelShow={dict.company.showPhone}
           labelMissing={dict.company.noPhone}
           icon={<PhoneMark />}
-          className={`press inline-flex items-center gap-2 rounded-xl bg-accent font-semibold text-white transition-colors hover:bg-accent-deep ${base}`}
+          className={`btn btn-primary btn-lg num ${wide ? 'w-full' : ''}`}
         />
       )}
-
       {tg && (
-        <a
-          href={tg}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`press inline-flex items-center gap-2 rounded-xl border border-line font-semibold text-[#4aa8e0] transition-colors hover:border-[#4aa8e0] ${base}`}
-        >
-          <TelegramMark />
+        <a href={tg} target="_blank" rel="noopener noreferrer" className={`btn btn-glass ${wide ? 'flex-1' : 'btn-lg'}`}>
+          <span className="text-[#2590cf]"><TelegramMark /></span>
           Telegram
         </a>
       )}
-
       {ig && (
-        <a
-          href={ig}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`press inline-flex items-center gap-2 rounded-xl border border-line font-semibold text-[#d8709a] transition-colors hover:border-[#d8709a] ${base}`}
-        >
-          <InstagramMark />
+        <a href={ig} target="_blank" rel="noopener noreferrer" className={`btn btn-glass ${wide ? 'flex-1' : 'btn-lg'}`}>
+          <span className="text-[#c8487c]"><InstagramMark /></span>
           Instagram
         </a>
       )}

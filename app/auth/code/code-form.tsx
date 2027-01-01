@@ -2,23 +2,11 @@
 
 import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
+import { AuthFrame } from '@/components/auth-frame'
 import { sendCode, verifyCode, type CodeState } from './actions'
 
 const EMPTY: CodeState = {}
 const CELLS = 6
-
-/** Замок в круге — как на макете: мягкая утопленная площадка, золотая скоба */
-function LockBadge() {
-  return (
-    <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-cream">
-      <svg viewBox="0 0 24 24" className="size-7" fill="none" strokeWidth={1.8}
-           stroke="var(--accent)" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
-        <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" />
-      </svg>
-    </div>
-  )
-}
 
 /** Шаг 1 — куда слать код */
 function RequestStep({
@@ -36,33 +24,28 @@ function RequestStep({
     <form action={action}>
       <input type="hidden" name="role" value={role} />
 
-      <LockBadge />
-
-      <h1 className="mt-6 display text-center text-2xl text-text">Вход по коду</h1>
-      <p className="mt-2 text-center text-sm text-text-muted">
-        Пришлём код на почту — пароль не нужен
-      </p>
-
+      <label className="label" htmlFor="code-email">Почта</label>
       <input
         name="email"
         type="email"
         required
         defaultValue={state.email ?? ''}
-        placeholder=""
-        aria-label="Почта"
-        className="mt-8 w-full rounded-2xl border border-line bg-cream px-5 py-4 text-center text-text outline-none transition-shadow duration-200 placeholder:text-text-muted focus:shadow-[0_0_0_2px_var(--accent)]"
+        id="code-email"
+        autoComplete="email"
+        className="field"
       />
 
       {state.error && (
-        <p className="mt-4 text-center text-sm text-status-error">{state.error}</p>
+        <p role="alert" className="note note-error mt-4">{state.error}</p>
       )}
 
       <button
         type="submit"
         disabled={pending}
-        className="press mt-6 w-full rounded-2xl bg-accent py-4 text-sm font-semibold text-white hover:bg-accent-deep transition-opacity duration-200 disabled:opacity-60"
+        aria-busy={pending || undefined}
+        className="btn btn-primary btn-lg mt-5 w-full"
       >
-        {pending ? 'Отправляем…' : 'Прислать код'}
+        Прислать код
       </button>
     </form>
   )
@@ -126,13 +109,7 @@ function VerifyStep({
       <input type="hidden" name="email" value={email} />
       <input type="hidden" name="code" value={code} />
 
-      <LockBadge />
-
-      <h1 className="mt-6 display text-center text-2xl text-text">Подтвердите вход</h1>
-      <p className="mt-2 text-center text-sm text-text-muted">Мы отправили код на</p>
-      <p className="mt-1 text-center font-semibold text-text">{email}</p>
-
-      <div className="mt-8 flex justify-center gap-3">
+      <div className="grid grid-cols-6 gap-2">
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -146,39 +123,35 @@ function VerifyStep({
             aria-label={`Цифра ${index + 1}`}
             onChange={(e) => setDigit(index, e.target.value)}
             onKeyDown={(e) => onKeyDown(index, e)}
-            className={`size-12 rounded-2xl text-center text-xl font-semibold outline-none transition-shadow duration-200 sm:size-14 ${
-              digit
-                ? 'border border-accent bg-accent-soft text-text'
-                : 'border border-line bg-paper text-text'
-            } focus:shadow-[0_0_0_2px_var(--accent)]`}
+            className="field num min-w-0 px-0! text-center text-2xl! font-semibold sm:min-h-15"
           />
         ))}
       </div>
 
       {state.error && (
-        <p className="mt-5 text-center text-sm text-status-error">{state.error}</p>
+        <p role="alert" className="note note-error mt-4">{state.error}</p>
       )}
 
       <button
         type="submit"
         disabled={pending || code.length < 4}
-        className="press mt-8 w-full rounded-2xl bg-accent py-4 text-sm font-semibold text-white hover:bg-accent-deep transition-opacity duration-200 disabled:opacity-45"
+        aria-busy={pending || undefined}
+        className="btn btn-primary btn-lg mt-5 w-full"
       >
-        {pending ? 'Проверяем…' : 'Подтвердить код'}
+        Подтвердить код
       </button>
 
-      <div className="mt-6 flex items-center justify-center gap-3 text-sm">
+      <div className="mt-4 flex min-h-11 items-center justify-center">
         {seconds > 0 ? (
-          <>
-            <span className="size-4 animate-spin rounded-full border border-accent border-t-transparent" />
             <span className="text-text-muted">
-              Отправить снова через <span className="text-text">{seconds}с</span>
+              Отправить снова через <span className="num text-text">{seconds} с</span>
             </span>
-          </>
+
         ) : (
-          <Link href="/auth/code" className="text-accent hover:underline">
+          // Обычная ссылка: страница откроется заново и спросит почту
+          <a href="/auth/code" className="link">
             Отправить код заново
-          </Link>
+          </a>
         )}
       </div>
     </form>
@@ -193,23 +166,21 @@ export function CodeForm({ role }: { role: 'seller' | 'buyer' }) {
   const email = verifyState.email ?? sendState.email ?? ''
 
   return (
-    <div className="rounded-3xl border border-line bg-paper p-7 shadow-[0_24px_60px_rgba(8,12,50,0.35)] sm:p-9">
-      {sent ? (
-        <VerifyStep
-          email={email}
-          action={verifyAction}
-          pending={verifying}
-          state={verifyState}
-        />
-      ) : (
-        <RequestStep role={role} action={sendAction} pending={sending} state={sendState} />
-      )}
-
-      <p className="mt-7 text-center text-sm text-text-muted">
-        <Link href="/auth" className="hover:text-text">
-          Войти с паролем
-        </Link>
+    <AuthFrame
+      title={sent ? 'Код из письма' : 'Вход по коду'}
+      text={sent ? <>Отправили на <b className="text-text">{email}</b></> : 'Пришлём шесть цифр на почту, пароль не нужен'}
+      picture="office"
+    >
+      <div className="surface p-5 sm:p-7">
+        {sent ? (
+          <VerifyStep email={email} action={verifyAction} pending={verifying} state={verifyState} />
+        ) : (
+          <RequestStep role={role} action={sendAction} pending={sending} state={sendState} />
+        )}
+      </div>
+      <p className="mt-5 text-center">
+        <Link href="/auth" className="link inline-flex min-h-11 items-center">Войти с паролем</Link>
       </p>
-    </div>
+    </AuthFrame>
   )
 }

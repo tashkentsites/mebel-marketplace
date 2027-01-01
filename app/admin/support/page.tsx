@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { ScreenTitle } from '@/components/ui/states'
+import { IconChevron } from '@/components/ui-icons'
 import { requireAdmin } from '@/lib/session'
 import { cleanMessages, messageTime, type SupportStatus } from '@/lib/support'
 
@@ -46,14 +48,8 @@ export default async function AdminSupportPage() {
   const by = (status: SupportStatus) => rest.filter((t) => t.status === status)
 
   return (
-    <div className="space-y-7">
-      <div>
-        <h1 className="text-2xl font-semibold text-text">Поддержка</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-text-muted">
-          Здесь все разговоры людей с помощником. Откройте любой и ответьте: человек увидит ваш ответ
-          в чате на сайте, а помощник в этом разговоре замолчит.
-        </p>
-      </div>
+    <div className="max-w-4xl space-y-8">
+      <ScreenTitle title="Поддержка" text="Ответьте в любом разговоре: человек увидит ответ в чате на сайте, а помощник в этом разговоре замолчит." />
 
       <Group title="Ждут вашего ответа" rows={open} names={names} empty="Никто не ждёт." />
       <Group title="Вы ответили" rows={by('answered')} names={names} />
@@ -61,7 +57,7 @@ export default async function AdminSupportPage() {
 
       {by('done').length > 0 && (
         <details>
-          <summary className="cursor-pointer py-1 text-sm font-semibold text-text-muted">
+          <summary className="link inline-flex min-h-11 items-center">
             Закрытые: {by('done').length}
           </summary>
           <div className="mt-3">
@@ -87,41 +83,31 @@ function Group({
   if (rows.length === 0 && !empty) return null
   return (
     <section>
-      {title && <h2 className="mb-3 font-semibold text-text">{title}</h2>}
+      {title && <h2 className="display mb-3 text-2xl text-text">{title}</h2>}
       {rows.length === 0 ? (
-        <p className="text-sm text-text-muted">{empty}</p>
+        <p className="surface px-6 py-8 text-text-muted">{empty}</p>
       ) : (
-        <div className="divide-y divide-line overflow-hidden rounded-3xl bg-paper">
+        <ul className="surface rows overflow-hidden">
           {rows.map((t) => {
             const last = cleanMessages(t.transcript).at(-1)
             const who = (t.user_id && names.get(t.user_id)) || t.contact || 'Гость'
             return (
-              <Link
-                key={t.id}
-                href={`/admin/support/${t.id}`}
-                prefetch={false}
-                className="group block px-5 py-4 transition-colors hover:bg-sand"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="truncate font-semibold text-text">{who}</span>
-                  <span className="shrink-0 text-xs text-text-muted">
-                    {messageTime(t.updated_at ?? t.created_at)}
+              <li key={t.id}>
+                <Link href={`/admin/support/${t.id}`} prefetch={false} className="row row-hover">
+                  <span aria-hidden className="avatar">{who.charAt(0).toUpperCase()}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="truncate font-semibold text-text">{who}</span>
+                      <span className="num shrink-0 text-[0.9375rem] text-text-muted">{messageTime(t.updated_at ?? t.created_at)}</span>
+                    </span>
+                    {last && <span className="mt-0.5 block truncate text-text-muted">{SPEAKER[last.role]}{last.text}</span>}
                   </span>
-                </div>
-                {last && (
-                  <p className="mt-1 truncate text-sm text-text-muted">
-                    {SPEAKER[last.role]}
-                    {last.text}
-                  </p>
-                )}
-                {/* Нажимается вся строка, но без кнопки этого никто не угадает */}
-                <span className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-white group-hover:bg-accent-deep">
-                  Посмотреть чат
-                </span>
-              </Link>
+                  <IconChevron className="size-5 shrink-0 text-text-muted" />
+                </Link>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
     </section>
   )

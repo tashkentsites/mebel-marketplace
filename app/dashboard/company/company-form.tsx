@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react'
 import { ImageUpload } from '@/components/image-upload'
-import { DISTRICTS, WORK_TYPES } from '@/lib/constants'
+import { formatPhone, DISTRICTS, WORK_TYPES } from '@/lib/constants'
 import type { Company } from '@/lib/types'
 import { AiDescription } from './ai-description'
 import { saveCompany, type FormState } from './actions'
@@ -24,46 +24,40 @@ export function CompanyForm({
   const [description, setDescription] = useState(company?.description ?? '')
 
   return (
-    <form action={action} className="space-y-6 rounded-3xl bg-paper p-6">
+    <form action={action} className="surface space-y-6 p-5 sm:p-7">
       <input type="hidden" name="logo_url" value={logo ?? ''} />
 
       <ImageUpload value={logo} onChange={setLogo} label="Логотип мастерской" />
 
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          Название мастерской
-        </span>
+        <span className="label">Название мастерской</span>
         <input
           name="name"
           required
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Название вашей мастерской"
-          className="w-full rounded-2xl bg-cream px-4 py-2.5 outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
       </label>
 
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          Телефон для клиентов
-        </span>
+        <span className="label">Телефон для клиентов</span>
         <input
           name="phone_public"
           required
           type="tel"
-          defaultValue={company?.phone_public ?? suggestedPhone ?? ''}
+          defaultValue={formatPhone(company?.phone_public ?? suggestedPhone ?? '')}
           placeholder="+998 90 123-45-67"
-          className="w-full rounded-2xl bg-cream px-4 py-2.5 outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
-        <span className="mt-1 block text-xs text-text-muted">
-          Этот номер увидят покупатели — на него пойдут звонки
+        <span className="hint">
+          Этот номер увидят покупатели, на него пойдут звонки
         </span>
       </label>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-text-muted">
-          Чем занимаетесь
-        </legend>
+        <legend className="label">Чем занимаетесь</legend>
         <div className="flex flex-wrap gap-2">
           {Object.entries(WORK_TYPES).map(([value, label]) => (
             <label key={value} className="cursor-pointer">
@@ -73,9 +67,9 @@ export function CompanyForm({
                 value={value}
                 checked={workType === value}
                 onChange={() => setWorkType(value)}
-                className="peer sr-only"
+                className="sr-only"
               />
-              <span className="press block rounded-xl bg-cream px-4 py-2 text-sm transition-colors peer-checked:bg-accent peer-checked:font-semibold peer-checked:text-white">
+              <span className="chip">
                 {label}
               </span>
             </label>
@@ -84,9 +78,7 @@ export function CompanyForm({
       </fieldset>
 
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-          О мастерской
-        </span>
+        <span className="label">О мастерской</span>
         <textarea
           id="company-description"
           name="description"
@@ -94,7 +86,7 @@ export function CompanyForm({
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Сколько лет работаете, что делаете лучше всего, какие материалы используете"
-          className="w-full rounded-2xl bg-cream px-4 py-2.5 outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
       </label>
 
@@ -103,13 +95,11 @@ export function CompanyForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            Район Ташкента
-          </span>
+          <span className="label">Район Ташкента</span>
           <select
             name="district"
             defaultValue={company?.district ?? ''}
-            className="w-full rounded-3xl bg-paper px-4 py-2.5 outline-none transition-colors focus:border-accent"
+            className="field"
           >
             <option value="">Не указан</option>
             {DISTRICTS.map((district) => (
@@ -121,57 +111,52 @@ export function CompanyForm({
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            Адрес или ориентир
-          </span>
+          <span className="label">Адрес или ориентир</span>
           <input
             name="address"
             defaultValue={company?.address ?? ''}
             placeholder="Необязательно"
-            className="w-full rounded-2xl bg-cream px-4 py-2.5 outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)]"
+            className="field"
           />
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            Instagram
-          </span>
+          <span className="label">Instagram</span>
           <input
             name="instagram"
             defaultValue={company?.instagram ?? ''}
             placeholder="username"
-            className="w-full rounded-2xl bg-cream px-4 py-2.5 outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)]"
+            className="field"
           />
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            Telegram
-          </span>
+          <span className="label">Telegram</span>
           <input
             name="telegram"
             defaultValue={company?.telegram ?? ''}
             placeholder="username"
-            className="w-full rounded-2xl bg-cream px-4 py-2.5 outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)]"
+            className="field"
           />
         </label>
       </div>
 
       {state.error && (
-        <p className="rounded-xl border border-[#b91c1c]/40 bg-[#b91c1c]/15 px-3 py-2 text-sm text-status-error">
+        <p className="note note-error">
           {state.error}
         </p>
       )}
       {state.message && (
-        <p className="rounded-xl border border-line bg-cream px-3 py-2 text-sm">{state.message}</p>
+        <p className="note note-done">{state.message}</p>
       )}
 
       <button
         type="submit"
         disabled={pending}
-        className="rounded-xl bg-accent px-7 py-3 font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60"
+        aria-busy={pending || undefined}
+        className="btn btn-primary btn-lg max-sm:w-full"
       >
-        {pending ? 'Сохраняем…' : company ? 'Сохранить' : 'Создать мастерскую'}
+        {company ? 'Сохранить' : 'Создать мастерскую'}
       </button>
     </form>
   )

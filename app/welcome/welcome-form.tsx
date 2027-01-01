@@ -21,48 +21,42 @@ export function WelcomeForm({
   return (
     <form
       action={action}
-      className="rounded-3xl border border-line bg-paper p-7 shadow-[0_24px_60px_rgba(8,12,50,0.35)] sm:p-9"
+      className="surface p-5 sm:p-7"
     >
       <label className="block">
-        <span className="mb-2 block text-sm font-semibold text-text-muted">
-          {dict.welcome.name}
-        </span>
+        <span className="label">{dict.welcome.name}</span>
         <input
           name="full_name"
           defaultValue={suggestedName}
           required
           maxLength={60}
           autoFocus
-          className="w-full rounded-2xl border border-line bg-cream px-5 py-3.5 text-text outline-none transition-shadow duration-200 focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
-        <span className="mt-1.5 block text-xs text-text-muted">
+        <span className="hint">
           {dict.welcome.nameHint}
         </span>
       </label>
 
       <label className="mt-5 block">
-        <span className="mb-2 block text-sm font-semibold text-text-muted">
-          {dict.welcome.phone}
-        </span>
+        <span className="label">{dict.welcome.phone}</span>
         <input
           name="phone"
           type="tel"
           required
           inputMode="tel"
-          className="w-full rounded-2xl border border-line bg-cream px-5 py-3.5 text-text outline-none transition-shadow duration-200 focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
-        <span className="mt-1.5 block text-xs text-text-muted">
+        <span className="hint">
           {role === 'seller' ? dict.welcome.phoneHintSeller : dict.welcome.phoneHintBuyer}
         </span>
       </label>
 
       {/* Через Google не понять, мастер человек или покупатель — спрашиваем прямо */}
       <div className="mt-6">
-        <span className="mb-2 block text-sm font-semibold text-text-muted">
-          {dict.welcome.role}
-        </span>
+        <span className="label">{dict.welcome.role}</span>
         <input type="hidden" name="role" value={role} />
-        <div className="flex rounded-2xl bg-cream p-1.5">
+        <div className="segmented flex">
           {(
             [
               ['buyer', dict.welcome.roleBuyer],
@@ -72,12 +66,8 @@ export function WelcomeForm({
             <button
               key={value}
               type="button"
+              aria-pressed={role === value}
               onClick={() => setRole(value)}
-              className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-300 ${
-                role === value
-                  ? 'bg-accent text-white'
-                  : 'text-text-muted hover:text-text'
-              }`}
             >
               {label}
             </button>
@@ -91,19 +81,19 @@ export function WelcomeForm({
         поставить ему негде. Этот экран первый, где он вообще
         что-то заполняет, значит согласию место тут.
       */}
-      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-cream p-4">
+      <label className="mt-6 well flex cursor-pointer items-start gap-3 p-4">
         <input
           type="checkbox"
           name="terms"
           required
-          className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
+          className="check mt-0.5"
         />
-        <span className="text-sm leading-relaxed text-text-muted">
+        <span className="text-text">
           {dict.auth.terms}{' '}
           <Link
             href="/terms"
             target="_blank"
-            className="font-semibold text-accent underline hover:text-accent-deep"
+            className="link"
           >
             {dict.auth.termsLink}
           </Link>{' '}
@@ -111,7 +101,7 @@ export function WelcomeForm({
           <Link
             href="/privacy"
             target="_blank"
-            className="font-semibold text-accent underline hover:text-accent-deep"
+            className="link"
           >
             {dict.auth.privacyLink}
           </Link>
@@ -119,7 +109,7 @@ export function WelcomeForm({
       </label>
 
       {state.error && (
-        <p className="mt-5 rounded-xl border border-[#b91c1c]/40 bg-[#b91c1c]/15 px-4 py-3 text-sm text-status-error">
+        <p className="note note-error mt-5">
           {state.error}
         </p>
       )}
@@ -127,9 +117,10 @@ export function WelcomeForm({
       <button
         type="submit"
         disabled={pending}
-        className="press mt-7 w-full rounded-2xl bg-accent py-4 text-sm font-semibold text-white transition-opacity duration-200 hover:bg-accent-deep disabled:opacity-60"
+        aria-busy={pending || undefined}
+        className="btn btn-primary btn-lg mt-6 w-full"
       >
-        {pending ? dict.welcome.saving : dict.welcome.submit}
+        {dict.welcome.submit}
       </button>
     </form>
   )

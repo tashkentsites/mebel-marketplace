@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { AuthFrame } from '@/components/auth-frame'
 import { getDictionary } from '@/lib/locale'
 import { createClient } from '@/lib/supabase/server'
 import { requireUser } from '@/lib/session'
@@ -36,26 +37,9 @@ export default async function WelcomePage({
   const role = next?.startsWith('/dashboard') || profile?.role === 'seller' ? 'seller' : 'buyer'
 
   return (
-    <div
-      className="page-glow flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-14"
-    >
-      <div className="animate-page w-full max-w-md">
-        <div className="mb-7 text-center">
-          <div className="text-sm font-semibold text-text-muted">
-            {dict.welcome.brand}
-          </div>
-          <h1 className="display mt-4 text-2xl text-text">{dict.welcome.title}</h1>
-          <p className="mt-2 text-sm text-text-muted">
-            {dict.welcome.subtitle}
-          </p>
-        </div>
-
-        <WelcomeForm suggestedName={suggested} role={role} />
-
-        <p className="mt-7 text-center text-xs leading-relaxed text-text-muted">
-          {dict.welcome.note}
-        </p>
-      </div>
-    </div>
+    <AuthFrame title={dict.welcome.title} text={dict.welcome.subtitle}>
+      <WelcomeForm suggestedName={suggested} role={role} />
+      <p className="mt-5 text-center text-text-muted">{dict.welcome.note}</p>
+    </AuthFrame>
   )
 }

@@ -1,43 +1,38 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
-import { Bitter, Golos_Text } from 'next/font/google'
-import Link from 'next/link'
+import { Sofia_Sans, Sofia_Sans_Condensed } from 'next/font/google'
 import { Suspense } from 'react'
-import { HeaderNav } from '@/components/header-nav'
-import { HideOnTg } from '@/components/hide-on-tg'
 import { InstallApp } from '@/components/install-app'
-import { LanguageSwitcher } from '@/components/language-switcher'
 import { LocaleProvider } from '@/components/locale-provider'
 import { RouteProgress } from '@/components/route-progress'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { TabBar } from '@/components/tab-bar'
 import { Intro } from '@/components/intro'
-import { Logo } from '@/components/logo'
 import { NewsBar } from '@/components/news-bar'
+import { Footer } from '@/components/shell/footer'
+import { Header } from '@/components/shell/header'
+import { Palette } from '@/components/shell/palette'
+import { HideOnTg, ShopOnly } from '@/components/shell/visibility'
+import { WorkspaceFrame } from '@/components/shell/workspace'
 import { SupportBar } from '@/components/support-bar'
-import type { Dict } from '@/lib/i18n'
+import { ThemeKeeper } from '@/components/theme-toggle'
+import { Toaster } from '@/components/ui/toast'
 import { getLocale } from '@/lib/locale'
 import { clientDict, getDict } from '@/lib/i18n'
 import { latestNews } from '@/lib/news'
 import { SITE_URL } from '@/lib/constants'
+import { THEME_COLOR, THEME_SCRIPT, type Theme } from '@/lib/theme'
+import type { Role } from '@/lib/workspace'
 import { createClient, currentUser } from '@/lib/supabase/server'
 import './globals.css'
 
-const golos = Golos_Text({
-  variable: '--font-golos',
-  subsets: ['latin', 'cyrillic'],
-})
-
-const bitter = Bitter({
-  variable: '--font-bitter',
-  subsets: ['latin', 'cyrillic'],
-  weight: ['700', '800'],
-})
+// Одна семья в двух ширинах: узкая для заголовков, обычная для текста
+const sofia = Sofia_Sans({ variable: '--font-sofia', subsets: ['latin', 'cyrillic'] })
+const sofiaCondensed = Sofia_Sans_Condensed({ variable: '--font-sofia-condensed', subsets: ['latin', 'cyrillic'] })
 
 // Тема светлая — иначе браузер с «тёмным режимом» перекрашивает сайт сам
 export const viewport = {
   colorScheme: 'light' as const,
-  themeColor: '#f8f7f3',
+  themeColor: THEME_COLOR.light,
 }
 
 /** Экраны айфонов: ширина, высота, плотность */
@@ -92,143 +87,6 @@ export const metadata: Metadata = {
   alternates: { canonical: './' },
 }
 
-function Header({
-  dict,
-  signedIn,
-  theme,
-}: {
-  dict: Dict
-  signedIn: boolean
-  theme: 'dark' | 'light'
-}) {
-  return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
-        <Link href="/" className="flex shrink-0 items-center">
-          <Logo className="h-6" />
-        </Link>
-
-        <Suspense fallback={null}>
-          <HeaderNav />
-        </Suspense>
-
-        <div className="ml-auto flex items-center gap-2">
-          {/* Вошедшему звать регистрироваться незачем — ведём в его кабинет */}
-          {signedIn ? (
-            <Link
-              href="/catalog"
-              className="press rounded-xl bg-sand px-4 py-2 text-sm text-text transition-colors hover:bg-accent-soft md:hidden"
-            >
-              {dict.nav.catalog}
-            </Link>
-          ) : (
-            <>
-              <Link
-                href="/auth"
-                className="hidden rounded-xl px-4 py-2 text-sm text-text-muted transition-colors hover:text-text sm:block"
-              >
-                {dict.nav.signIn}
-              </Link>
-              <Link
-                href="/dashboard"
-                className="press hidden whitespace-nowrap rounded-[var(--radius)] bg-accent px-3 py-2 text-[0.8125rem] font-semibold text-white transition-colors duration-200 hover:bg-accent-deep sm:block sm:px-4 sm:text-sm"
-              >
-                {dict.nav.postFurniture}
-              </Link>
-            </>
-          )}
-          <LanguageSwitcher />
-          <ThemeToggle initial={theme} />
-        </div>
-      </div>
-    </header>
-  )
-}
-
-function Footer({ dict }: { dict: Dict }) {
-  return (
-    <footer data-theme="dark" className="cap bg-ink-deep text-text-muted">
-      {/* Запас снизу — под нижнее меню: оно висит поверх и закрыло бы последнюю строку */}
-      <div className="mx-auto max-w-6xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-14">
-        <div className="grid gap-10 sm:grid-cols-[2fr_1fr_1fr]">
-          <div>
-            <Logo className="mb-4 h-7" />
-            <p className="max-w-xs text-sm leading-relaxed">
-              {dict.footer.about}
-            </p>
-          </div>
-
-          <div>
-            <div className="eyebrow mb-3 text-text">{dict.footer.buyers}</div>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/catalog" className="transition-colors hover:text-text">
-                  {dict.footer.catalog}
-                </Link>
-              </li>
-              <li>
-                <Link href="/companies" className="transition-colors hover:text-text">
-                  {dict.footer.allMasters}
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="transition-colors hover:text-text">
-                  {dict.nav.about}
-                </Link>
-              </li>
-              <li>
-                <Link href="/auth?role=buyer" className="transition-colors hover:text-text">
-                  {dict.footer.account}
-                </Link>
-              </li>
-              <li>
-                <Link href="/news" className="transition-colors hover:text-text">
-                  {dict.news.title}
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="transition-colors hover:text-text">
-                  {dict.code === 'uz' ? 'Yordam' : 'Поддержка'}
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="transition-colors hover:text-text">
-                  {dict.footer.terms}
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="transition-colors hover:text-text">
-                  {dict.footer.privacy}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <div className="eyebrow mb-3 text-text">{dict.footer.masters}</div>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/dashboard" className="transition-colors hover:text-text">
-                  {dict.footer.postFurniture}
-                </Link>
-              </li>
-              <li>
-                <Link href="/auth" className="transition-colors hover:text-text">
-                  {dict.footer.sellerSignIn}
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-12 border-t border-line pt-6 text-sm">
-          © {new Date().getFullYear()} Mebel · {dict.footer.city}
-        </div>
-      </div>
-    </footer>
-  )
-}
-
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale()
   const dict = getDict(locale)
@@ -236,7 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const newsRequest = latestNews(locale)
 
   // Тема из куки — страница сразу приходит в нужном цвете, без мигания
-  let theme: 'dark' | 'light' = 'light'
+  let theme: Theme = 'light'
   try {
     const store = await cookies()
     if (store.get('theme')?.value === 'dark') theme = 'dark'
@@ -248,16 +106,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // а вошедшему человеку не нужны призывы зарегистрироваться
   let isAdmin = false
   let isSeller = false
-  let signedIn = false
-  let role: 'guest' | 'buyer' | 'seller' | 'admin' = 'guest'
+  let role: Role = 'guest'
   let newOrders = 0
   let pending = 0
   let openTickets = 0
   try {
     const supabase = await createClient()
     const user = await currentUser()
-
-    signedIn = Boolean(user)
 
     if (user) {
       const { data: profile } = await supabase
@@ -315,7 +170,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {
     isAdmin = false
     isSeller = false
-    signedIn = false
     role = 'guest'
     newOrders = 0
     pending = 0
@@ -323,45 +177,53 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   const news = await newsRequest
+  const counts = { newOrders, pending, openTickets }
+  // Мастер без мастерской видит меню покупателя: его разделов ещё нет
+  const menuRole: Role = role === 'seller' && !isSeller ? 'buyer' : role
 
   return (
     <html
       lang={locale}
       data-theme={theme}
-      // Заставка до загрузки React ставит на html свою метку — это не ошибка
+      // Заставка и тема «как на устройстве» ставят на html свои метки до загрузки React
       suppressHydrationWarning
-      className={`${golos.variable} ${bitter.variable} h-full antialiased`}
+      className={`${sofia.variable} ${sofiaCondensed.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <Intro />
         <LocaleProvider dict={clientDict(dict)}>
+          <ThemeKeeper server={theme} />
           <Suspense fallback={null}>
             <RouteProgress />
           </Suspense>
+
+          <ShopOnly>
+            <Header dict={dict} role={menuRole} theme={theme} counts={counts} />
+          </ShopOnly>
           <HideOnTg>
-            <Header dict={dict} signedIn={signedIn} theme={theme} />
             <SupportBar />
             {news && <NewsBar id={news.id} title={news.title} />}
+          </HideOnTg>
+          <ShopOnly>
             {/* Предложение поставить на домашний экран — там, где его видно сразу */}
             <InstallApp />
-          </HideOnTg>
+          </ShopOnly>
 
-          <main className="animate-page flex-1">{children}</main>
+          <WorkspaceFrame role={role} counts={counts}>
+            {children}
+          </WorkspaceFrame>
 
-          <HideOnTg>
+          <ShopOnly>
             <Footer dict={dict} />
-          </HideOnTg>
+          </ShopOnly>
 
-          {/* Нижнее меню — на каждой странице, и на телефоне, и на компьютере */}
+          {/* Нижнее меню телефона. На компьютере его место занимают шапка и боковая колонка */}
           <Suspense fallback={null}>
-            {/* Мастер без мастерской видит меню покупателя: его разделов ещё нет */}
-            <TabBar
-              role={role === 'seller' && !isSeller ? 'buyer' : role}
-              newOrders={newOrders}
-              pending={pending}
-              openTickets={openTickets}
-            />
+            <TabBar role={menuRole} newOrders={newOrders} pending={pending} openTickets={openTickets} />
           </Suspense>
+          <Palette role={menuRole} />
+          <Toaster />
         </LocaleProvider>
       </body>
     </html>

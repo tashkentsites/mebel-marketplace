@@ -1,127 +1,77 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { startTransition, useActionState, useState } from 'react'
 import { sendRequest, type RequestState } from '@/app/actions/request'
 import { useDict } from '@/components/locale-provider'
+import { Modal } from '@/components/ui/modal'
 
 const EMPTY: RequestState = {}
 
 /**
  * Заявка мастеру: запасной путь, если не дозвонились.
- * Открывается по кнопке, чтобы не отвлекать от главного действия — звонка.
+ * Открывается окном, чтобы не отвлекать от главного действия — звонка.
  */
 export function RequestForm({
   companyId,
   productId,
-  compact = false,
+  wide = false,
 }: {
   companyId: number
   productId?: number
-  compact?: boolean
+  wide?: boolean
 }) {
   const dict = useDict()
   const [open, setOpen] = useState(false)
   const [state, action, pending] = useActionState(sendRequest, EMPTY)
 
   if (state.message) {
-    return (
-      <div className="animate-fade rounded-[var(--radius)] border border-status-done bg-status-done/10 px-4 py-3 text-sm">
-        {state.message}
-      </div>
-    )
-  }
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={`press rounded-[var(--radius)] border border-line font-semibold transition-colors hover:border-accent hover:text-accent ${
-          compact ? 'w-full px-6 py-3 text-center' : 'px-7 py-3'
-        }`}
-      >
-        {dict.request.button}
-      </button>
-    )
+    return <div role="status" className="note note-done animate-fade w-full max-w-md">{state.message}</div>
   }
 
   return (
-    <form action={action} className="w-full max-w-md rounded-[var(--radius)] border border-line bg-paper p-5 text-text">
-      <input type="hidden" name="company_id" value={companyId} />
-      {productId && <input type="hidden" name="product_id" value={productId} />}
-
-      {/* Ловушка для спам-ботов: настоящий человек её не видит */}
-      <input
-        type="text"
-        name="website"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden
-        className="absolute left-[-9999px] h-0 w-0 opacity-0"
-      />
-
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-semibold">{dict.request.title}</h3>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="text-sm text-text-muted hover:text-text"
-        >
-          {dict.request.close}
-        </button>
-      </div>
-
-      <div className="space-y-3">
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            {dict.request.name}
-          </span>
-          <input
-            name="name"
-            required
-            className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none focus:border-accent"
-          />
-        </label>
-
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            {dict.request.phone}
-          </span>
-          <input
-            name="phone"
-            type="tel"
-            required
-            placeholder="+998 90 123-45-67"
-            className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none focus:border-accent"
-          />
-        </label>
-
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-text-muted">
-            {dict.request.comment}
-          </span>
-          <textarea
-            name="message"
-            rows={3}
-            placeholder={dict.request.commentPlaceholder}
-            className="w-full rounded-[var(--radius)] border border-line px-4 py-2.5 outline-none focus:border-accent"
-          />
-        </label>
-      </div>
-
-      {state.error && <p className="mt-3 text-sm text-status-error">{state.error}</p>}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-xl mt-5 w-full bg-accent px-6 py-3 font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60"
-      >
-        {pending ? dict.request.sending : dict.request.submit}
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={`btn btn-glass btn-lg ${wide ? 'w-full' : ''}`}>
+        {dict.request.button}
       </button>
 
-      <p className="mt-3 text-xs leading-relaxed text-text-muted">
-        {dict.request.note}
-      </p>
-    </form>
+      <Modal open={open} onClose={() => setOpen(false)} title={dict.request.title} closeLabel={dict.request.close} width="30rem">
+        {/* Отправляем сами: при ошибке набранный текст остаётся на месте */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const data = new FormData(e.currentTarget)
+            startTransition(() => action(data))
+          }}
+        >
+          <input type="hidden" name="company_id" value={companyId} />
+          {productId && <input type="hidden" name="product_id" value={productId} />}
+
+          {/* Ловушка для спам-ботов: настоящий человек её не видит */}
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute left-[-9999px] h-0 w-0 opacity-0" />
+
+          <div className="space-y-4">
+            <label className="block">
+              <span className="label">{dict.request.name}</span>
+              <input name="name" required autoComplete="name" className="field" />
+            </label>
+            <label className="block">
+              <span className="label">{dict.request.phone}</span>
+              <input name="phone" type="tel" required autoComplete="tel" placeholder="+998 90 123-45-67" className="field num" />
+            </label>
+            <label className="block">
+              <span className="label">{dict.request.comment}</span>
+              <textarea name="message" rows={3} placeholder={dict.request.commentPlaceholder} className="field" />
+            </label>
+          </div>
+
+          {state.error && <p role="alert" className="note note-error mt-4">{state.error}</p>}
+
+          <button type="submit" disabled={pending} aria-busy={pending || undefined} className="btn btn-primary btn-lg mt-6 w-full">
+            {dict.request.submit}
+          </button>
+          <p className="hint mt-4">{dict.request.note}</p>
+        </form>
+      </Modal>
+    </>
   )
 }

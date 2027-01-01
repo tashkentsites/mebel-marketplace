@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { AuthFrame } from '@/components/auth-frame'
 import { getDictionary } from '@/lib/locale'
 import { safePath } from '@/lib/safe-path'
 import { currentUser } from '@/lib/supabase/server'
@@ -34,45 +35,18 @@ export default async function AuthPage({
   const heading = role === 'buyer' ? dict.auth.buyerTitle : dict.auth.sellerTitle
   const subtitle = role === 'buyer' ? dict.auth.buyerSubtitle : dict.auth.sellerSubtitle
 
+  const buyer = role === 'buyer'
+
   return (
-    <div
-      className="page-glow flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-14"
-    >
-      <div className="animate-page w-full max-w-md">
-        <div className="mb-7 text-center">
-          <div className="text-sm font-semibold text-text-muted">
-            {dict.auth.brand}
-          </div>
-          <h1 className="mt-4 display text-2xl text-text">{heading}</h1>
-          <p className="mt-2 text-sm text-text-muted">{subtitle}</p>
-        </div>
+    <AuthFrame title={heading} text={subtitle} picture={buyer ? 'bedroom-living' : 'kitchens'}>
+      {error === 'link' && <p className="note mb-4">{dict.auth.linkExpired}</p>}
 
-        {error === 'link' && (
-          <p className="mb-5 rounded-2xl border border-accent bg-accent-soft px-4 py-3 text-center text-sm text-text">
-            {dict.auth.linkExpired}
-          </p>
-        )}
+      <AuthForm next={next} role={role} />
 
-        <AuthForm next={next} role={role} />
-
-        <p className="mt-7 text-center text-sm text-text-muted">
-          {role === 'buyer' ? (
-            <>
-              {dict.auth.orSeller}{' '}
-              <a href="/auth" className="text-accent hover:underline">
-                {dict.auth.orSellerLink}
-              </a>
-            </>
-          ) : (
-            <>
-              {dict.auth.orBuyer}{' '}
-              <a href="/auth?role=buyer" className="text-accent hover:underline">
-                {dict.auth.orBuyerLink}
-              </a>
-            </>
-          )}
-        </p>
-      </div>
-    </div>
+      <p className="mt-6 text-center text-text-muted">
+        {buyer ? dict.auth.orSeller : dict.auth.orBuyer}{' '}
+        <a href={buyer ? '/auth' : '/auth?role=buyer'} className="link">{buyer ? dict.auth.orSellerLink : dict.auth.orBuyerLink}</a>
+      </p>
+    </AuthFrame>
   )
 }

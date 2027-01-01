@@ -18,8 +18,9 @@ export default async function TgViews() {
 
   const { supabase, company } = context
 
-  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-  const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  const now = new Date().getTime()
+  const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  const monthAgo = new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
   const [week, month, reviews] = await Promise.all([
     supabase
@@ -45,67 +46,41 @@ export default async function TgViews() {
 
   return (
     <div className="px-4 py-5">
-      <div className="display truncate text-xl text-text">{company.name}</div>
+      <h1 className="display text-3xl text-text">{company.name}</h1>
 
-      {/* Сколько людей вас увидели */}
-      <div className="mt-4 rounded-2xl bg-paper p-5">
-        <div className="text-sm text-text-muted">Смотрели страницу</div>
-        <div className="display mt-1 text-4xl text-text">{company.views_count ?? 0}</div>
-        <div className="mt-1 text-xs text-text-muted">за всё время, разные люди</div>
-      </div>
+      <dl className="surface mt-4 grid grid-cols-2 overflow-hidden">
+        <div className="col-span-2 flex flex-col-reverse border-b border-line/60 p-5">
+          <dt className="text-text-muted">посетителей вашей страницы</dt>
+          <dd className="display num text-5xl text-text">{(company.views_count ?? 0).toLocaleString('ru-RU')}</dd>
+        </div>
+        <div className="flex flex-col-reverse border-r border-line/60 p-5">
+          <dt className="text-[0.9375rem] text-text-muted">хотели позвонить за неделю</dt>
+          <dd className="display num text-3xl text-text">{week.count ?? 0}</dd>
+        </div>
+        <div className="flex flex-col-reverse p-5">
+          <dt className="text-[0.9375rem] text-text-muted">хотели позвонить за месяц</dt>
+          <dd className="display num text-3xl text-text">{month.count ?? 0}</dd>
+        </div>
+      </dl>
 
-      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl bg-paper p-4">
-          <div className="text-xs text-text-muted">Хотели позвонить</div>
-          <div className="display mt-1 text-2xl text-text">{week.count ?? 0}</div>
-          <div className="text-[0.6875rem] text-text-muted">за неделю</div>
-        </div>
-        <div className="rounded-2xl bg-paper p-4">
-          <div className="text-xs text-text-muted">Хотели позвонить</div>
-          <div className="display mt-1 text-2xl text-text">{month.count ?? 0}</div>
-          <div className="text-[0.6875rem] text-text-muted">за месяц</div>
-        </div>
-      </div>
-
-      {/* Рейтинг */}
-      <div className="mt-2.5 rounded-2xl bg-paper p-5">
-        <div className="text-sm text-text-muted">Оценка мастерской</div>
-        <div className="mt-2">
-          <Stars
-            value={Number(company.rating_avg)}
-            count={company.rating_count}
-            size="large"
-          />
-        </div>
-        {company.rating_count === 0 && (
-          <p className="mt-3 text-xs leading-relaxed text-text-muted">
-            Попросите довольного клиента поставить оценку — следующие приходят
-            увереннее, когда видят звёзды.
-          </p>
-        )}
-      </div>
+      <section className="surface mt-4 p-5">
+        <h2 className="mb-2 text-text-muted">Оценка мастерской</h2>
+        <Stars value={Number(company.rating_avg)} count={company.rating_count} size="large" />
+        {company.rating_count === 0 && <p className="mt-3 text-text-muted">Попросите довольного клиента поставить оценку: со звёздами звонят увереннее.</p>}
+      </section>
 
       {list.length > 0 && (
         <>
-          <div className="mt-5 text-sm font-semibold text-text">Что пишут</div>
-          <ul className="mt-3 space-y-2">
+          <h2 className="display mb-3 mt-7 text-2xl text-text">Что пишут</h2>
+          <ul className="surface rows">
             {list.map((review) => (
-              <li key={review.id} className="rounded-2xl bg-paper p-4">
+              <li key={review.id} className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-text">
-                    {review.author_name ?? 'Покупатель'}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    {new Date(review.created_at).toLocaleDateString('ru-RU', {
-                      day: 'numeric',
-                      month: 'short',
-                    })}
-                  </span>
+                  <span className="font-semibold text-text">{review.author_name ?? 'Покупатель'}</span>
+                  <span className="num text-[0.9375rem] text-text-muted">{new Date(review.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', timeZone: 'Asia/Tashkent' })}</span>
                 </div>
                 <Stars value={review.rating} count={1} className="mt-1.5 [&>span:last-child]:hidden" />
-                {review.text && (
-                  <p className="mt-2 text-sm leading-relaxed text-text-muted">{review.text}</p>
-                )}
+                {review.text && <p className="mt-2 text-text-muted">{review.text}</p>}
               </li>
             ))}
           </ul>

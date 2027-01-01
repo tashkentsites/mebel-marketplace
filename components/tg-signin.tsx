@@ -21,10 +21,10 @@ export function TgSignIn() {
   const [state, action, pending] = useActionState(signIn, EMPTY)
 
   return (
-    <div className="rounded-3xl border border-line bg-paper p-6">
+    <div className="surface p-6">
       <OAuthButtons next="/tg" solo />
 
-      <div className="my-5 flex items-center gap-3 text-[0.6875rem] uppercase tracking-[0.14em] text-text-muted">
+      <div className="my-5 flex items-center gap-3 text-text-muted">
         <span className="h-px flex-1 bg-line" />
         или по почте
         <span className="h-px flex-1 bg-line" />
@@ -34,27 +34,23 @@ export function TgSignIn() {
         <input type="hidden" name="next" value="/tg" />
 
         <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-text-muted">
-            Почта
-          </span>
+          <span className="label">Почта</span>
           <input
             name="email"
             type="email"
             required
             autoComplete="email"
-            className="w-full rounded-2xl border border-line bg-cream px-5 py-3.5 text-text outline-none transition-shadow duration-200 focus:shadow-[0_0_0_2px_var(--accent)]"
+            className="field"
           />
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-text-muted">
-            Пароль
-          </span>
-          <PasswordInput className="w-full rounded-2xl border border-line bg-cream px-5 py-3.5 text-text outline-none transition-shadow duration-200 focus:shadow-[0_0_0_2px_var(--accent)]" />
+          <span className="label">Пароль</span>
+          <PasswordInput className="field" />
         </label>
 
         {state.error && (
-          <p className="rounded-xl border border-[#b91c1c]/40 bg-[#b91c1c]/15 px-4 py-3 text-sm text-status-error">
+          <p className="note note-error">
             {state.error}
           </p>
         )}
@@ -62,21 +58,17 @@ export function TgSignIn() {
         <button
           type="submit"
           disabled={pending}
-          className="press w-full rounded-2xl bg-accent py-4 text-sm font-semibold text-white transition-opacity duration-200 hover:bg-accent-deep disabled:opacity-60"
+          aria-busy={pending || undefined}
+          className="btn btn-primary btn-lg w-full"
         >
-          {pending ? 'Входим…' : 'Войти'}
+          Войти
         </button>
       </form>
 
-      <div className="mt-6 rounded-2xl bg-cream px-4 py-3 text-center text-sm leading-relaxed text-text-muted">
-        Ещё нет мастерской?
-        <br />
-        <TgOpenOutside path="/auth" className="font-semibold text-accent underline">
-          Зарегистрируйтесь на сайте
-        </TgOpenOutside>
-        <br />
-        <span className="text-xs">Откроется браузером — здесь регистрации нет</span>
-      </div>
+      <p className="mt-6 text-center text-text-muted">
+        Ещё нет мастерской?{' '}
+        <TgOpenOutside path="/auth" className="link inline-flex min-h-11 items-center">Зарегистрируйтесь на сайте</TgOpenOutside>
+      </p>
     </div>
   )
 }

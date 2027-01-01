@@ -1,5 +1,6 @@
 'use client'
 
+import { formatPhone } from '@/lib/constants'
 import { useActionState } from 'react'
 import { saveProfile, type ProfileState } from './actions'
 
@@ -15,43 +16,39 @@ export function ProfileForm({
   const [state, action, pending] = useActionState(saveProfile, EMPTY)
 
   return (
-    <form action={action} className="rounded-3xl bg-paper p-6">
+    <form action={action} className="surface p-5 sm:p-7">
       <label className="block">
-        <span className="mb-2 block text-sm font-semibold text-text-muted">
-          Имя
-        </span>
+        <span className="label">Имя</span>
         <input
           name="full_name"
           defaultValue={fullName}
           required
           maxLength={60}
-          className="w-full rounded-2xl bg-cream px-5 py-3.5 text-text outline-none transition-shadow duration-200 focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
-        <span className="mt-1.5 block text-xs text-text-muted">
+        <span className="hint">
           Это имя видят люди, с которыми вы общаетесь на площадке
         </span>
       </label>
 
       <label className="mt-5 block">
-        <span className="mb-2 block text-sm font-semibold text-text-muted">
-          Телефон
-        </span>
+        <span className="label">Телефон</span>
         <input
           name="phone"
           type="tel"
-          defaultValue={phone}
+          defaultValue={formatPhone(phone)}
           inputMode="tel"
-          className="w-full rounded-2xl bg-cream px-5 py-3.5 text-text outline-none transition-shadow duration-200 focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field"
         />
       </label>
 
       {state.error && (
-        <p className="mt-5 rounded-2xl bg-status-error/15 px-4 py-3 text-sm text-status-error">
+        <p className="note note-error mt-5">
           {state.error}
         </p>
       )}
       {state.message && (
-        <p className="mt-5 rounded-2xl bg-status-done/15 px-4 py-3 text-sm text-status-done">
+        <p className="note note-done mt-5">
           {state.message}
         </p>
       )}
@@ -59,9 +56,10 @@ export function ProfileForm({
       <button
         type="submit"
         disabled={pending}
-        className="press mt-6 w-full rounded-xl bg-accent py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60 sm:w-auto sm:px-8"
+        aria-busy={pending || undefined}
+        className="btn btn-primary btn-lg mt-6 max-sm:w-full"
       >
-        {pending ? 'Сохраняем…' : 'Сохранить'}
+        Сохранить
       </button>
     </form>
   )

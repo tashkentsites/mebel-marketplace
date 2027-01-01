@@ -1,12 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { IconArrowUp } from '@/components/ui-icons'
 import { SUPPORT_STORE, type SupportMessage, type SupportStatus, type SupportView } from '@/lib/support'
 import { callAdmin, sendSupport } from './actions'
 
 const GREETING: SupportMessage = {
   role: 'assistant',
-  text: 'Здравствуйте. Спросите про регистрацию, мастерскую, работы, заявки или Telegram — отвечу сразу. Если не справлюсь, ниже можно позвать администратора.',
+  text: 'Здравствуйте. Спросите про регистрацию, мастерскую, работы, заявки или Telegram, отвечу сразу. Если не справлюсь, ниже можно позвать администратора.',
 }
 
 /** Что спрашивают чаще всего — одно нажатие вместо набора текста */
@@ -155,42 +156,30 @@ export function SupportChat({ signedInContact }: { signedInContact: string | nul
   const asked = messages.some((m) => m.role === 'user')
 
   return (
-    <div className="rounded-3xl border border-line bg-paper">
+    <div className="surface overflow-hidden">
       {/* Переписка */}
       <div ref={list} aria-live="polite" className="max-h-[60vh] space-y-3 overflow-y-auto p-4 sm:p-5">
         {[GREETING, ...messages].map((m, i) => (
-          <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div
-              className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed [overflow-wrap:anywhere] ${
-                m.role === 'user'
-                  ? 'rounded-br-md bg-accent text-white'
-                  : m.role === 'admin'
-                    ? 'rounded-bl-md bg-oak text-oak-ink'
-                    : 'rounded-bl-md border border-line bg-cream text-text'
-              }`}
-            >
-              {m.role === 'admin' && <b className="mb-0.5 block">Администратор</b>}
-              {m.text}
-            </div>
+          <div key={i} className={`bubble ${m.role === 'user' ? 'bubble-me' : m.role === 'admin' ? 'bubble-accent' : ''}`}>
+            {m.role === 'admin' && <b className="block">Администратор</b>}
+            {m.text}
           </div>
         ))}
 
         {pending && !withAdmin && (
-          <div className="flex justify-start">
-            <div className="rounded-2xl rounded-bl-md border border-line bg-cream px-4 py-3 text-sm text-text-muted">
-              Печатает…
-            </div>
+          <div role="status" aria-label="Помощник печатает" className="bubble flex gap-1.5 py-4!">
+            <i className="typing" /><i className="typing" /><i className="typing" />
           </div>
         )}
 
         {status === 'open' && (
-          <div className="rounded-2xl border border-status-done/40 bg-status-done/10 px-4 py-3 text-sm leading-relaxed text-status-done">
+          <div className="note note-done">
             <b>Администратор получил ваше сообщение.</b> Он ответит здесь, обычно в течение дня.
             Страницу можно закрыть: переписка сохранится, а об ответе скажем наверху сайта.
           </div>
         )}
         {status === 'done' && asked && (
-          <p className="text-center text-sm text-text-muted">
+          <p className="text-center text-text-muted">
             Разговор закрыт. Если остался вопрос, напишите ещё раз.
           </p>
         )}
@@ -204,7 +193,7 @@ export function SupportChat({ signedInContact }: { signedInContact: string | nul
               key={q}
               type="button"
               onClick={() => send(q)}
-              className="press rounded-xl border border-line bg-cream px-3.5 py-2 text-xs text-text transition-colors hover:border-accent"
+              className="chip"
             >
               {q}
             </button>
@@ -212,14 +201,14 @@ export function SupportChat({ signedInContact }: { signedInContact: string | nul
         </div>
       )}
 
-      {error && <p role="alert" className="px-4 pb-2 text-sm text-status-error sm:px-5">{error}</p>}
+      {error && <p role="alert" className="note note-error mx-4 mb-3 sm:mx-5">{error}</p>}
 
       {/* Позвать человека */}
       {asked && status === 'ai' && !pending && (
         <div className="border-t border-line px-4 py-3 sm:px-5">
           {askingContact ? (
             <div className="space-y-3">
-              <p className="text-sm text-text-muted">
+              <p className="text-text-muted">
                 Администратор ответит здесь, в чате. Оставьте почту или телефон на случай, если вы не вернётесь.
               </p>
               <div className="flex flex-wrap gap-2">
@@ -228,15 +217,16 @@ export function SupportChat({ signedInContact }: { signedInContact: string | nul
                   onChange={(e) => setContact(e.target.value)}
                   aria-label="Почта или телефон"
                   placeholder="+998 90 123-45-67 или почта"
-                  className="min-w-0 flex-1 rounded-2xl border border-line bg-cream px-4 py-2.5 text-sm text-text outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+                  className="field field-round min-w-0 flex-1"
                 />
                 <button
                   type="button"
                   disabled={sending || !contact.trim()}
                   onClick={submitTicket}
-                  className="press rounded-2xl bg-accent px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                  aria-busy={sending || undefined}
+                  className="btn btn-primary"
                 >
-                  {sending ? 'Отправляем…' : 'Позвать'}
+                  Позвать
                 </button>
               </div>
             </div>
@@ -244,9 +234,9 @@ export function SupportChat({ signedInContact }: { signedInContact: string | nul
             <button
               type="button"
               onClick={() => setAskingContact(true)}
-              className="press w-full rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent"
+              className="btn btn-glass w-full"
             >
-              Помощник не помог — позвать администратора
+              Позвать администратора
             </button>
           )}
         </div>
@@ -264,16 +254,18 @@ export function SupportChat({ signedInContact }: { signedInContact: string | nul
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           aria-label="Сообщение"
-          placeholder={withAdmin ? 'Ваше сообщение…' : 'Напишите вопрос…'}
+          placeholder={withAdmin ? 'Ваше сообщение' : 'Напишите вопрос'}
           maxLength={1200}
-          className="min-w-0 flex-1 rounded-2xl border border-line bg-cream px-4 py-3 text-sm text-text outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+          className="field field-round min-w-0 flex-1"
         />
         <button
           type="submit"
           disabled={pending || !draft.trim()}
-          className="press rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
+          className="btn btn-primary max-sm:btn-icon"
+          aria-label="Отправить"
         >
-          Отправить
+          <IconArrowUp />
+          <span className="max-sm:hidden">Отправить</span>
         </button>
       </form>
     </div>

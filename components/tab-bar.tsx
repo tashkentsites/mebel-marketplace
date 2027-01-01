@@ -72,7 +72,8 @@ type TabKey =
   | 'catalog'
   | 'masters'
   | 'profile'
-  | 'overview'
+  | 'today'
+  | 'summary'
   | 'orders'
   | 'portfolio'
   | 'approvals'
@@ -165,13 +166,13 @@ const SETS: Record<'guest' | 'buyer' | 'seller' | 'admin', Tab[]> = {
   guest: [HOME, MASTERS, FAVORITES, PROFILE],
   buyer: [HOME, MASTERS, FAVORITES, PROFILE],
   seller: [
-    { href: '/dashboard', key: 'overview', icon: IconChart, match: (p) => p === '/dashboard' || p.startsWith('/dashboard/clients') || p.startsWith('/dashboard/promotion') },
+    { href: '/dashboard', key: 'today', icon: IconChart, match: (p) => p === '/dashboard' || p.startsWith('/dashboard/clients') || p.startsWith('/dashboard/promotion') },
     { href: '/dashboard/orders', key: 'orders', icon: IconOrders, match: (p) => p.startsWith('/dashboard/orders') },
     { href: '/dashboard/products', key: 'portfolio', icon: IconWorks, match: (p) => p.startsWith('/dashboard/products') },
     PROFILE,
   ],
   admin: [
-    { href: '/admin', key: 'overview', icon: IconPanel, match: (p) => p === '/admin' || p.startsWith('/admin/company') || p.startsWith('/admin/users') || p.startsWith('/admin/news') },
+    { href: '/admin', key: 'summary', icon: IconPanel, match: (p) => p === '/admin' || p.startsWith('/admin/company') || p.startsWith('/admin/users') || p.startsWith('/admin/news') },
     { href: '/admin/approvals', key: 'approvals', icon: IconCheck, match: (p) => p.startsWith('/admin/approvals') },
     // «Аккаунты» остались вкладкой в самой панели: туда заходят редко, а люди ждут ответа каждый день
     { href: '/admin/support', key: 'support', icon: IconChat, match: (p) => p.startsWith('/admin/support') },
@@ -202,10 +203,8 @@ export function TabBar({
   const pathname = usePathname()
   useSearchParams() // держим компонент в Suspense-границе вместе с навигацией
 
-  // На ознакомительной странице человек ещё не внутри приложения, и меню
-  // спорит с кнопками «Войти» и «Стать мастером». Внутри Telegram у окна
-  // своя навигация, наша вторая только мешает.
-  if (pathname.startsWith('/about') || pathname.startsWith('/tg')) return null
+  // Внутри Telegram у окна своя навигация, наша вторая только мешает
+  if (pathname.startsWith('/tg')) return null
 
   const tabs = SETS[role]
 

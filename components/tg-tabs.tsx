@@ -41,8 +41,8 @@ export function TgTabs() {
       aria-label="Разделы кабинета"
       className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="glass w-full max-w-xs rounded-3xl px-2 py-1.5">
-        <LiquidTabs items={TABS} activeIndex={activeIndex} />
+      <div className="glass w-full max-w-xs rounded-full! p-1">
+        <LiquidTabs items={TABS} activeIndex={activeIndex} variant="bar" />
       </div>
     </nav>
   )

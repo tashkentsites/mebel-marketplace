@@ -5,7 +5,7 @@
  * а из кэша отдаём только когда сети нет совсем.
  */
 
-const CACHE = 'mebel-v2'
+const CACHE = 'mebel-v3'
 const OFFLINE_FALLBACK = '/'
 
 self.addEventListener('install', (event) => {
