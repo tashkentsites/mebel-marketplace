@@ -18,7 +18,7 @@ export async function sendPhoneCode(): Promise<PhoneCodeState> {
 
   const supabase = await createClient()
   const { data: company } = await supabase
-    .from('companies')
+    .from('companies_private')
     .select('phone_public, phone_verified')
     .eq('owner_user_id', user.id)
     .maybeSingle()

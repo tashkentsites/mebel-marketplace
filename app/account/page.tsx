@@ -4,7 +4,7 @@ import { signOut } from '@/app/auth/actions'
 import { RoleSwitcher } from '@/components/role-switcher'
 import { EmptyState, ScreenTitle } from '@/components/ui/states'
 import { IconPhone } from '@/components/ui-icons'
-import { formatPhone, telHref } from '@/lib/constants'
+import { PhoneReveal } from '@/components/phone-reveal'
 import { ORDER_STATUSES, STATUS_STYLES, type OrderStatus } from '@/lib/orders'
 import { createClient } from '@/lib/supabase/server'
 import { requireUser } from '@/lib/session'
@@ -17,7 +17,7 @@ type Row = {
   title: string | null
   comment: string | null
   created_at: string
-  companies: { id: number; name: string; slug: string | null; phone_public: string | null } | null
+  companies: { id: number; name: string; slug: string | null; has_phone: boolean } | null
 }
 
 export default async function AccountPage() {
@@ -38,7 +38,7 @@ export default async function AccountPage() {
 
   const { data } = await supabase
     .from('orders')
-    .select('id, status, title, comment, created_at, companies (id, name, slug, phone_public)')
+    .select('id, status, title, comment, created_at, companies (id, name, slug, has_phone)')
     .order('created_at', { ascending: false })
     .limit(100)
 
@@ -76,8 +76,14 @@ export default async function AccountPage() {
                     {new Date(order.created_at).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })}
                   </div>
                 </div>
-                {order.companies?.phone_public && (
-                  <a href={telHref(order.companies.phone_public)} className="btn btn-glass num"><IconPhone />{formatPhone(order.companies.phone_public)}</a>
+                {order.companies?.has_phone && (
+                  <PhoneReveal
+                    companyId={order.companies.id}
+                    labelShow="Показать номер"
+                    labelMissing="Номер недоступен"
+                    className="btn btn-glass num"
+                    icon={<IconPhone />}
+                  />
                 )}
               </div>
               {order.comment && <p className="mt-2 max-w-prose whitespace-pre-line text-text-muted">{order.comment}</p>}

@@ -32,7 +32,7 @@ export const getSellerContext = cache(async () => {
   const user = await requireUser('/auth')
 
   const [{ data: company }, { data: profile }] = await Promise.all([
-    supabase.from('companies').select('*').eq('owner_user_id', user.id).maybeSingle(),
+    supabase.from('companies_private').select('*').eq('owner_user_id', user.id).maybeSingle(),
     supabase
       .from('profiles')
       .select('id, role, full_name, phone, onboarded')
