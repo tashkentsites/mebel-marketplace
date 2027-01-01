@@ -140,7 +140,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
 
   return (
     <div className={picked.length ? 'pb-20' : ''}>
-      <ScreenTitle title="Проверка" text="Пока вы не откроете мастерскую или работу, в каталоге их нет." />
+      <ScreenTitle title="Проверка" text="Работы без замечаний попадают в каталог сами. Здесь то, что нужно посмотреть вам." />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="segmented">
@@ -156,7 +156,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
       </div>
 
       {tab === 'works' && (shownWorks.length === 0 ? (
-        <EmptyState title="Работы разобраны" text="Сюда попадает то, в чём не уверена автопроверка, и работы, которые мастер изменил после одобрения.">
+        <EmptyState title="Работы разобраны" text="Сюда попадает то, в чём не уверена автопроверка, и работы, которые вы отклонили, а мастер исправил.">
           {shownCompanies.length > 0
             ? <button type="button" className="btn btn-primary" onClick={() => swap('companies')}>Перейти к мастерским</button>
             : <Link href="/admin" prefetch={false} className="btn btn-glass">К сводке</Link>}
@@ -204,7 +204,7 @@ export function ApprovalsView({ products, companies, start }: { products: Pendin
                       ))}
                     </div>
                   )}
-                  {product.moderation_reason && <p className="note note-process mt-3"><b>Автопроверка:</b> {product.moderation_reason}</p>}
+                  {product.moderation_reason && <p className="note note-process mt-3">{product.moderation_verdict !== 'reject' && <b>Автопроверка: </b>}{product.moderation_reason}</p>}
                 </div>
 
                 <div className="flex gap-2 max-sm:w-full sm:flex-col sm:gap-3">

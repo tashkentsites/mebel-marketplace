@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { buildAttrText, parseAttributes } from '@/lib/attributes'
-import { decide, type ProductForReview } from '@/lib/moderation'
+import { decide } from '@/lib/moderation'
 import { redirect } from 'next/navigation'
 import { PRODUCT_TYPES } from '@/lib/constants'
 import { checkPhoto, isOwnMedia } from '@/lib/upload'
@@ -175,24 +175,8 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     }
   }
 
-  /*
-   * Автопроверка. Черновик не трогаем: мастер ещё сам не закончил.
-   * Ошибка проверки работу не теряет — она просто останется ждать
-   * человека, а это и есть безопасное поведение по умолчанию.
-   */
-  if (productId && fields.status !== 'draft') {
-    try {
-      await moderateProduct(supabase, productId, {
-        title: fields.title,
-        description: fields.description,
-        price: fields.price,
-        type: fields.type,
-        photos: images.length,
-      })
-    } catch {
-      // Остаётся «на проверке» — разберёт человек
-    }
-  }
+  // Черновик и спрятанную работу не трогаем: одобрение выставило бы их в каталог
+  if (productId && fields.status === 'active') await moderateProduct(supabase, productId)
 
   revalidatePath('/dashboard/products')
   revalidatePath('/catalog')
@@ -211,32 +195,43 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
 async function moderateProduct(
   supabase: Awaited<ReturnType<typeof getOwnCompany>>['supabase'],
   productId: number,
-  product: ProductForReview,
 ) {
   const secret = process.env.AI_MODERATION_SECRET
   if (!secret) return
 
-  // Уже проверена и не менялась (правку содержимого база снимает с проверки
-  // сама) — второй раз не судим, иначе одобренная работа пропала бы из каталога
-  const { data: current } = await supabase
-    .from('products')
-    .select('moderated')
-    .eq('id', productId)
-    .maybeSingle()
-  if (current?.moderated) return
+  // Ошибка проверки работу не теряет: она остаётся «на проверке» и ждёт человека
+  try {
+    // Судим то, что легло в базу, а не то, что пришло из формы
+    const { data: saved } = await supabase
+      .from('products')
+      .select('title, description, price, type, moderated, moderated_by, moderation_verdict, product_images (id)')
+      .eq('id', productId)
+      .maybeSingle()
 
-  const { data: approvedBefore } = await supabase.rpc('company_approved_count', {
-    p_product_id: productId,
-  })
+    // Уже проверена и не менялась (правку содержимого база снимает с проверки
+    // сама) — второй раз не судим, иначе одобренная работа пропала бы из каталога
+    if (!saved || saved.moderated) return
 
-  const decision = await decide(product, Number(approvedBefore ?? 0))
+    // Отклонил человек — снова пустить в каталог может тоже только человек
+    if (saved.moderated_by === 'admin' && saved.moderation_verdict === 'reject') return
 
-  await supabase.rpc('apply_ai_moderation', {
-    p_secret: secret,
-    p_product_id: productId,
-    p_verdict: decision.verdict,
-    p_reason: decision.reason,
-  })
+    const decision = await decide({
+      title: saved.title,
+      description: saved.description,
+      price: saved.price,
+      type: saved.type,
+      photos: saved.product_images.length,
+    })
+
+    await supabase.rpc('apply_ai_moderation', {
+      p_secret: secret,
+      p_product_id: productId,
+      p_verdict: decision.verdict,
+      p_reason: decision.reason,
+    })
+  } catch {
+    // Остаётся «на проверке» — разберёт человек
+  }
 }
 
 export async function deleteProduct(formData: FormData) {
@@ -266,6 +261,9 @@ export async function toggleProductStatus(formData: FormData) {
     .update({ status: next, updated_at: new Date().toISOString() })
     .eq('id', id)
     .eq('company_id', company.id)
+
+  // Спрятанную работу могли ещё не проверять — проверим, раз её показывают
+  if (next === 'active') await moderateProduct(supabase, id)
 
   revalidatePath('/dashboard/products')
   revalidatePath('/catalog')
