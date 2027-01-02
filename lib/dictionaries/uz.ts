@@ -11,6 +11,7 @@ export const uz: typeof ru = {
     priceOnRequest: "Narxi so'rov bo'yicha",
     currency: "so'm",
     perM2: '/ m²',
+    perM: '/ pog. m',
     from: 'dan',
     share: 'Ulashish',
     shareCopied: 'Havola nusxalandi',

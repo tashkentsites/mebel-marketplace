@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useDict } from '@/components/locale-provider'
+import type { PriceUnit } from '@/lib/attributes'
 import { PhotoViewer } from '@/components/photo-viewer'
 
 export type Work = {
@@ -10,7 +11,7 @@ export type Work = {
   productId: number
   price: number | null
   priceFrom: boolean
-  priceUnit?: 'm2'
+  priceUnit?: PriceUnit
 }
 
 /**

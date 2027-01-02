@@ -1,3 +1,4 @@
+import type { PriceUnit } from './attributes'
 import { ru } from './dictionaries/ru'
 import { uz } from './dictionaries/uz'
 
@@ -37,11 +38,11 @@ export function clientDict(dict: Dict): ClientDict {
 }
 
 /** Цена на языке страницы: 12500000 → «12 500 000 сум» / «12 500 000 so'm» */
-export function priceIn(dict: ClientDict, price: number | null, priceFrom = false, unit?: 'm2'): string {
+export function priceIn(dict: ClientDict, price: number | null, priceFrom = false, unit?: PriceUnit): string {
   if (price === null || price === undefined) return dict.common.priceOnRequest
   const formatted = new Intl.NumberFormat('ru-RU').format(price)
 
-  const per = unit === 'm2' ? ` ${dict.common.perM2}` : ''
+  const per = unit ? ` ${unit === 'm2' ? dict.common.perM2 : dict.common.perM}` : ''
 
   // По-узбекски «от» ставится после числа: «12 500 000 so'm dan»
   if (dict.code === 'uz') {

@@ -132,15 +132,17 @@ export function ProductForm({
           </div>
         </fieldset>
 
-        <label className="block">
-          <span className="label">Цена, сум</span>
-          <input
-            name="price"
-            inputMode="numeric"
-            defaultValue={product?.price ?? ''}
-            placeholder="12000000"
-            className="field"
-          />
+        <div>
+          <label className="block">
+            <span className="label">Цена, сум</span>
+            <input
+              name="price"
+              inputMode="numeric"
+              defaultValue={product?.price ?? ''}
+              placeholder="12000000"
+              className="field"
+            />
+          </label>
           <label className="mt-1 flex min-h-11 items-center gap-2.5">
             <input
               type="checkbox"
@@ -150,17 +152,15 @@ export function ProductForm({
             />
             Показывать как «от», для мебели на заказ
           </label>
-          <label className="flex min-h-11 items-center gap-2.5">
-            <input
-              type="checkbox"
-              name="price_unit"
-              value="m2"
-              defaultChecked={product?.attributes?.price_unit === 'm2'}
-              className="check"
-            />
-            Цена за квадратный метр
+          <label className="mt-2 block">
+            <span className="label">За что цена</span>
+            <select name="price_unit" defaultValue={product?.attributes?.price_unit ?? ''} className="field">
+              <option value="">За всю работу</option>
+              <option value="m">За погонный метр</option>
+              <option value="m2">За квадратный метр</option>
+            </select>
           </label>
-        </label>
+        </div>
 
         <label className="block">
           <span className="label">Показ в каталоге</span>

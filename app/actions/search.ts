@@ -1,10 +1,10 @@
 'use server'
 
-import { searchWords, type ProductAttributes } from '@/lib/attributes'
+import { searchWords, type PriceUnit, type ProductAttributes } from '@/lib/attributes'
 import { createClient, currentUser } from '@/lib/supabase/server'
 
 export type Found = {
-  products: { id: number; title: string; price: number | null; price_from: boolean; price_unit?: 'm2'; image: string | null }[]
+  products: { id: number; title: string; price: number | null; price_from: boolean; price_unit?: PriceUnit; image: string | null }[]
   companies: { id: number; slug: string | null; name: string; district: string | null }[]
   orders: { id: number; title: string | null; name: string; phone: string | null }[]
   clients: { id: number; name: string; phone: string | null }[]

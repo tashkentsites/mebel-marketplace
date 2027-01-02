@@ -12,6 +12,7 @@ export const ru = {
     priceOnRequest: 'Цена по запросу',
     currency: 'сум',
     perM2: 'за м²',
+    perM: 'за пог. м',
     from: 'от',
     share: 'Поделиться',
     shareCopied: 'Ссылка скопирована',

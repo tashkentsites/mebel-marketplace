@@ -63,6 +63,9 @@ export const CHOICE_GROUPS = {
 
 export type ChoiceKey = keyof typeof CHOICE_GROUPS
 
+/** За квадратный или за погонный метр: кухни чаще считают погонными */
+export type PriceUnit = 'm2' | 'm'
+
 export type ProductAttributes = {
   room?: string
   material?: string
@@ -74,8 +77,8 @@ export type ProductAttributes = {
   depth_cm?: number
   /** Срок изготовления, дней */
   made_days?: number
-  /** Цена указана за квадратный метр, а не за всю работу */
-  price_unit?: 'm2'
+  /** За что цена, если не за всю работу */
+  price_unit?: PriceUnit
   delivery?: boolean
   installation?: boolean
 }
@@ -102,7 +105,8 @@ export function parseAttributes(formData: FormData): ProductAttributes {
   for (const key of FLAG_FIELDS) {
     if (formData.get(`attr_${key}`) === 'on') out[key] = true
   }
-  if (formData.get('price_unit') === 'm2') out.price_unit = 'm2'
+  const unit = formData.get('price_unit')
+  if (unit === 'm2' || unit === 'm') out.price_unit = unit
   return out
 }
 

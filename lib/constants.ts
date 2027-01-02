@@ -1,3 +1,4 @@
+import type { PriceUnit } from './attributes'
 /**
  * Адрес сайта. Нужен там, где ссылка обязана быть полной и не может быть
  * относительной: карточка при отправке в Telegram, карта сайта для Google.
@@ -59,10 +60,10 @@ export const FALLBACK_CATEGORIES = [
 ]
 
 /** Форматирование цены: 12500000 → «12 500 000 сум» */
-export function formatPrice(price: number | null, priceFrom = false, unit?: 'm2'): string {
+export function formatPrice(price: number | null, priceFrom = false, unit?: PriceUnit): string {
   if (price === null || price === undefined) return 'Цена по запросу'
   const formatted = new Intl.NumberFormat('ru-RU').format(price)
-  return `${priceFrom ? 'от ' : ''}${formatted} сум${unit === 'm2' ? ' за м²' : ''}`
+  return `${priceFrom ? 'от ' : ''}${formatted} сум${unit ? (unit === 'm2' ? ' за м²' : ' за пог. м') : ''}`
 }
 
 /**
