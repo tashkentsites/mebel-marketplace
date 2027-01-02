@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { decideProducts } from '@/app/admin/actions'
 import { toast } from '@/components/ui/toast'
+import type { PriceUnit } from '@/lib/attributes'
 import { formatPrice } from '@/lib/constants'
 
 export type WorkStatus = 'draft' | 'pending' | 'active' | 'hidden'
@@ -12,7 +13,7 @@ export type AdminWork = {
   title: string
   price: number | null
   price_from: boolean
-  price_unit?: 'm2'
+  price_unit?: PriceUnit
   status: WorkStatus
   views: number
   image: string | null
