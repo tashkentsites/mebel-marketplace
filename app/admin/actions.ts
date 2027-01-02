@@ -7,6 +7,9 @@ import { escapeHtml, notifyTelegram } from '@/lib/telegram'
 import { safePath } from '@/lib/safe-path'
 import { requireAdmin } from '@/lib/session'
 
+/** Мастер видит это в кабинете, администратор — если работа вернётся в очередь. */
+const REJECTED = 'Отклонил администратор. После исправления посмотрит ещё раз.'
+
 const NOT_SAVED = 'Не сохранилось. Обновите страницу и попробуйте ещё раз.'
 
 /**
@@ -85,9 +88,7 @@ export async function decideCompany(id: number, status: string, reason = ''): Pr
     }
   }
 
-  revalidatePath('/admin')
-  revalidatePath('/admin/approvals')
-  revalidatePath(`/admin/company/${id}`)
+  revalidatePath('/admin', 'layout')
   revalidatePath('/catalog')
   revalidatePath('/companies')
   // Кабинет мастера: чтобы он увидел новое состояние сразу, без обновления
@@ -196,15 +197,41 @@ export async function decideProducts(ids: number[], status: string): Promise<{ e
       // она опять будет непроверенной, поэтому метку ставим только
       // вместе с допуском в каталог.
       moderated: status === 'active',
+      // Чьё это решение: отклонённое человеком автопроверка сама не пропустит
+      moderated_by: status === 'pending' ? null : 'admin',
+      moderated_at: status === 'pending' ? null : new Date().toISOString(),
+      moderation_verdict: status === 'pending' ? null : status === 'active' ? 'approve' : 'reject',
+      moderation_reason: status === 'hidden' ? REJECTED : null,
       updated_at: new Date().toISOString(),
     })
     .in('id', clean)
     .select('id')
   if (error || saved?.length !== clean.length) return { error: NOT_SAVED }
 
-  revalidatePath('/admin/approvals')
+  revalidatePath('/admin', 'layout')
   revalidatePath('/catalog')
+  revalidatePath('/company/[slug]', 'page')
+  revalidatePath('/product/[id]', 'page')
   revalidatePath('/dashboard/products')
+  return {}
+}
+
+/** Скрыть отзыв или вернуть. Среднюю оценку мастерской база пересчитает сама. */
+export async function setReviewHidden(id: number, hidden: boolean): Promise<{ error?: string }> {
+  const { supabase } = await requireAdmin()
+  if (!Number.isSafeInteger(id) || id < 1) return { error: NOT_SAVED }
+
+  const { data: saved, error } = await supabase
+    .from('reviews')
+    .update({ status: hidden ? 'hidden' : 'visible' })
+    .eq('id', id)
+    .select('id')
+  if (error || !saved?.length) return { error: NOT_SAVED }
+
+  revalidatePath('/admin', 'layout')
+  revalidatePath('/companies')
+  revalidatePath('/company/[slug]', 'page')
+  revalidatePath('/product/[id]', 'page')
   return {}
 }
 

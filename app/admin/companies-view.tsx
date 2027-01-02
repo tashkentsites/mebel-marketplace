@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { useMemo, useRef, useState } from 'react'
+import { CompanyLogo } from '@/components/company-logo'
 import { IconChevron, IconSearch } from '@/components/ui-icons'
 import { EmptyState } from '@/components/ui/states'
+import { companyProblems } from '@/lib/admin-signals'
 import { COMPANY_STATUS } from '@/lib/company-status'
 import { formatPhone, WORK_TYPES } from '@/lib/constants'
 import { useHotkeys } from '@/lib/use-hotkeys'
@@ -24,6 +26,8 @@ export type CompanyStats = {
   orders_count: number
   new_orders: number
   done_orders: number
+  /** Бот не подключён: мастер узнаёт о заявках, только когда сам зайдёт на сайт */
+  no_bot?: boolean
 }
 
 type Column = 'views_count' | 'products_count' | 'clients_count' | 'orders_count'
@@ -34,12 +38,14 @@ const COLUMNS: [Column, string][] = [
   ['clients_count', 'Клиенты'],
   ['orders_count', 'Заявки'],
 ]
+/** Отбор «Нужна помощь»: мастерские, у которых что-то мешает заказам */
+const HELP = 'help'
 const FIRST: Sort = 'created_at'
 
 /** Все мастерские: поиск и отбор на ходу, нажатие на столбец меняет порядок. */
-export function CompaniesView({ companies, start }: { companies: CompanyStats[]; start: string }) {
+export function CompaniesView({ companies, logos, start }: { companies: CompanyStats[]; logos: Record<number, string>; start: string }) {
   const [q, setQ] = useState('')
-  const [status, setStatus] = useState(start in COMPANY_STATUS ? start : '')
+  const [status, setStatus] = useState(start in COMPANY_STATUS || start === HELP ? start : '')
   const [sort, setSort] = useStored<Sort>('mebel:companies-sort', FIRST)
   const search = useRef<HTMLInputElement>(null)
   useHotkeys({ Slash: () => search.current?.focus() })
@@ -48,7 +54,7 @@ export function CompaniesView({ companies, start }: { companies: CompanyStats[];
     const word = q.trim().toLowerCase()
     const digits = word.replace(/\D/g, '')
     return companies
-      .filter((c) => (!status || c.status === status)
+      .filter((c) => (!status || (status === HELP ? companyProblems(c).length > 0 : c.status === status))
         && (!word || `${c.name} ${c.district ?? ''}`.toLowerCase().includes(word) || (digits.length > 2 && (c.phone_public ?? '').includes(digits))))
       .toSorted((a, b) => {
         if (sort === 'name') return a.name.localeCompare(b.name, 'ru')
@@ -78,6 +84,7 @@ export function CompaniesView({ companies, start }: { companies: CompanyStats[];
         </label>
         <div className="rail max-sm:-mx-4 max-sm:px-4">
           <button type="button" className="chip" aria-pressed={!status} onClick={() => setStatus('')}>Все</button>
+          <button type="button" className="chip" aria-pressed={status === HELP} onClick={() => setStatus(HELP)}>Нужна помощь</button>
           {Object.entries(COMPANY_STATUS).map(([value, { label }]) => (
             <button key={value} type="button" className="chip" aria-pressed={status === value} onClick={() => setStatus(value)}>{label}</button>
           ))}
@@ -102,12 +109,20 @@ export function CompaniesView({ companies, start }: { companies: CompanyStats[];
             <tbody>
               {shown.map((c) => {
                 const state = COMPANY_STATUS[c.status]
+                const problems = companyProblems(c)
                 return (
                   <tr key={c.company_id} className="row-hover relative border-b border-line last:border-0">
-                    <td className="px-3 py-3.5 pl-6">
-                      <Link href={`/admin/company/${c.company_id}`} prefetch={false} className="font-semibold text-text after:absolute after:inset-0">{c.name}</Link>
-                      <div className="text-[0.9375rem] text-text-muted">
-                        {[c.work_type && WORK_TYPES[c.work_type], c.district, c.phone_public && formatPhone(c.phone_public)].filter(Boolean).join(', ')}
+                    <td className="px-3 py-3.5 lg:pl-6">
+                      <div className="flex items-center gap-3.5">
+                        <CompanyLogo name={c.name} url={logos[c.company_id] ?? null} />
+                        <div className="min-w-0">
+                          <Link href={`/admin/company/${c.company_id}`} prefetch={false} className="font-semibold text-text after:absolute after:inset-0">{c.name}</Link>
+                          <div className="text-[0.9375rem] text-text-muted">
+                            {[c.work_type && WORK_TYPES[c.work_type], c.district].filter(Boolean).join(', ')}
+                            {c.phone_public && <span className="num block whitespace-nowrap">{formatPhone(c.phone_public)}</span>}
+                          </div>
+                          {problems.length > 0 && <div className="text-[0.9375rem] text-status-process first-letter:uppercase">{problems.join(', ')}</div>}
+                        </div>
                       </div>
                     </td>
                     <td className="px-3 py-3.5"><span className={`badge ${state?.badge ?? ''}`}>{state?.label ?? c.status}</span></td>
@@ -116,7 +131,6 @@ export function CompaniesView({ companies, start }: { companies: CompanyStats[];
                       <td key={id} data-label={label} className="num px-3 py-3.5 text-right last:pr-6">
                         <span>
                           {c[id].toLocaleString('ru-RU')}
-                          {id === 'orders_count' && c.new_orders > 0 && <span className="ml-2 text-link">новых {c.new_orders}</span>}
                         </span>
                       </td>
                     ))}

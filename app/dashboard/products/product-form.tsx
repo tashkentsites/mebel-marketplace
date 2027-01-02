@@ -150,6 +150,16 @@ export function ProductForm({
             />
             Показывать как «от», для мебели на заказ
           </label>
+          <label className="flex min-h-11 items-center gap-2.5">
+            <input
+              type="checkbox"
+              name="price_unit"
+              value="m2"
+              defaultChecked={product?.attributes?.price_unit === 'm2'}
+              className="check"
+            />
+            Цена за квадратный метр
+          </label>
         </label>
 
         <label className="block">
@@ -170,8 +180,8 @@ export function ProductForm({
           */}
           <span className="hint">
             {product?.moderated
-              ? 'Если поменять название, цену, описание или фото, работа снова уйдёт на проверку.'
-              : 'Новая работа появится в каталоге после проверки. Обычно это занимает день.'}
+              ? 'Если поменять название, цену, описание или фото, работа снова пройдёт проверку.'
+              : 'Если замечаний нет, работа сразу появится в каталоге. Иначе её посмотрит администратор, обычно за день.'}
           </span>
         </label>
       </div>

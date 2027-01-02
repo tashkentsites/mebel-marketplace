@@ -7,6 +7,9 @@ import { requireAdmin } from '@/lib/session'
 import { ShareRows } from '@/components/share-rows'
 import { IconBack } from '@/components/ui-icons'
 import { COMPANY_STATUS } from '@/lib/company-status'
+import { WorksGrid } from '@/app/admin/works/works-grid'
+import { ReviewsList, type AdminReview } from '@/app/admin/reviews/reviews-list'
+import { toWorks, WORK_FIELDS } from '@/lib/admin-works'
 import { BlockCompany } from './block-company'
 import { SubmitButton } from '@/components/submit-button'
 
@@ -51,10 +54,24 @@ export default async function AdminCompanyPage({
   if (!/^\d+$/.test(id)) notFound()
 
   const { supabase } = await requireAdmin()
-  const { data } = await supabase.rpc('admin_company_detail', { p_id: Number(id) })
+  const weekStart = new Date(new Date().getTime() - 6 * 864e5).toISOString().slice(0, 10)
+  const [{ data }, worksResult, reviewsResult, callsResult] = await Promise.all([
+    supabase.rpc('admin_company_detail', { p_id: Number(id) }),
+    supabase.from('products').select(WORK_FIELDS).eq('company_id', Number(id)).order('created_at', { ascending: false }).limit(8),
+    supabase
+      .from('reviews')
+      .select('id, rating, text, author_name, status, created_at, companies (id, name)')
+      .eq('company_id', Number(id))
+      .order('created_at', { ascending: false })
+      .limit(5),
+    supabase.from('contact_views').select('visitor', { count: 'exact', head: true }).eq('company_id', Number(id)).gte('day', weekStart),
+  ])
   const company = (data?.[0] ?? null) as Detail | null
 
   if (!company) notFound()
+
+  const works = toWorks(worksResult.data)
+  const reviews = (reviewsResult.data ?? []) as unknown as AdminReview[]
 
   const funnel = [
     ['new', company.orders_new],
@@ -69,6 +86,7 @@ export default async function AdminCompanyPage({
   const fields = { id: company.company_id, back: `/admin/company/${company.company_id}` }
   const figures: [string, string][] = [
     ['Просмотров страницы', company.views_count.toLocaleString('ru-RU')],
+    ['Открыли номер за неделю', (callsResult.count ?? 0).toLocaleString('ru-RU')],
     ['Клиентов', company.clients_count.toLocaleString('ru-RU')],
     ['Заявок', company.orders_total.toLocaleString('ru-RU')],
     ['Работ в каталоге', `${company.products_active} из ${company.products_total}`],
@@ -76,7 +94,7 @@ export default async function AdminCompanyPage({
 
   return (
     <>
-      <Link href="/admin" prefetch={false} className="link mb-2 inline-flex min-h-11 items-center gap-1"><IconBack className="size-5" />Все мастерские</Link>
+      <Link href="/admin/companies" prefetch={false} className="link mb-2 inline-flex min-h-11 items-center gap-1"><IconBack className="size-5" />Все мастерские</Link>
 
       <header className="mb-6 flex flex-wrap items-start gap-x-5 gap-y-4">
         <div className="avatar size-20 overflow-hidden text-3xl">
@@ -129,15 +147,25 @@ export default async function AdminCompanyPage({
       {company.moderation_note && <p className="note note-process mb-6"><b>Причина отказа:</b> {company.moderation_note}</p>}
       {company.description && <p className="mb-6 max-w-prose text-text-muted">{company.description}</p>}
 
-      <dl className="surface grid grid-cols-2 overflow-hidden lg:grid-cols-4">
+      <dl className="surface grid grid-cols-2 overflow-hidden lg:grid-cols-5">
         {figures.map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse justify-end border-b border-r border-line/60 p-5">
+          <div key={label} className="max-lg:last:col-span-2 flex flex-col-reverse justify-end border-b border-r border-line/60 p-5">
             <dt className="mt-1 text-[0.9375rem] text-text-muted">{label}</dt>
             <dd className="display num text-4xl text-text">{value}</dd>
           </div>
         ))}
       </dl>
       <p className="hint">Контакты клиентов видит только мастер, здесь лишь их число.</p>
+
+      <section className="mt-8">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="display text-2xl text-text">Последние работы</h2>
+          {company.products_total > works.length && <Link href={`/admin/works?company=${company.company_id}`} prefetch={false} className="link inline-flex min-h-11 items-center">Все работы: {company.products_total}</Link>}
+        </div>
+        {works.length === 0
+          ? <p className="surface px-6 py-8 text-text-muted">Мастер ещё ничего не добавил. Позвоните и помогите с первой работой: без фото страницу почти не открывают.</p>
+          : <WorksGrid works={works} showCompany={false} />}
+      </section>
 
       <section className="mt-8 max-w-3xl">
         <h2 className="display mb-3 text-2xl text-text">Как идут заявки</h2>
@@ -154,6 +182,13 @@ export default async function AdminCompanyPage({
           </div>
         )}
       </section>
+
+      {reviews.length > 0 && (
+        <section className="mt-8 max-w-3xl">
+          <h2 className="display mb-3 text-2xl text-text">Последние отзывы</h2>
+          <ReviewsList reviews={reviews} filters={false} />
+        </section>
+      )}
     </>
   )
 }

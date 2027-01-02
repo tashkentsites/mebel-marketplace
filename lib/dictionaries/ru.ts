@@ -11,6 +11,7 @@ export const ru = {
     back: 'Назад',
     priceOnRequest: 'Цена по запросу',
     currency: 'сум',
+    perM2: 'за м²',
     from: 'от',
     share: 'Поделиться',
     shareCopied: 'Ссылка скопирована',

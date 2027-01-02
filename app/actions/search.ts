@@ -1,10 +1,10 @@
 'use server'
 
-import { searchWords } from '@/lib/attributes'
+import { searchWords, type ProductAttributes } from '@/lib/attributes'
 import { createClient, currentUser } from '@/lib/supabase/server'
 
 export type Found = {
-  products: { id: number; title: string; price: number | null; price_from: boolean; image: string | null }[]
+  products: { id: number; title: string; price: number | null; price_from: boolean; price_unit?: 'm2'; image: string | null }[]
   companies: { id: number; slug: string | null; name: string; district: string | null }[]
   orders: { id: number; title: string | null; name: string; phone: string | null }[]
   clients: { id: number; name: string; phone: string | null }[]
@@ -15,8 +15,9 @@ const NOTHING: Found = { products: [], companies: [], orders: [], clients: [] }
 /**
  * Быстрый поиск (Ctrl+K). Мебель и мастера видны всем, заказы и клиенты —
  * только их мастеру: кроме фильтра по мастерской, чужое не отдаст и база.
+ * all — искать и среди мастерских не из каталога: чужие скрытые база отдаст только администратору.
  */
-export async function quickSearch(raw: string): Promise<Found> {
+export async function quickSearch(raw: string, all = false): Promise<Found> {
   // В шаблоне ilike свои знаки: % и _ значат «что угодно», запятая и скобки ломают or()
   const q = String(raw ?? '').replace(/[%_,()*\\"]/g, ' ').trim().slice(0, 60)
   if (q.length < 2) return NOTHING
@@ -27,7 +28,7 @@ export async function quickSearch(raw: string): Promise<Found> {
 
     let products = supabase
       .from('products')
-      .select('id, title, price, price_from, product_images (url, sort_order)')
+      .select('id, title, price, price_from, attributes, product_images (url, sort_order)')
       .eq('status', 'active')
     for (const word of words) products = products.ilike('search_text', `%${word.replace(/[её]/g, '_')}%`)
 
@@ -57,19 +58,23 @@ export async function quickSearch(raw: string): Promise<Found> {
       }
     }
 
+    let shops = supabase.from('companies').select('id, slug, name, district').ilike('name', `%${q}%`)
+    if (!all) shops = shops.eq('status', 'active')
+
     const [works, companies, mine] = await Promise.all([
       words.length ? products.order('created_at', { ascending: false }).limit(5) : Promise.resolve({ data: [] }),
-      supabase.from('companies').select('id, slug, name, district').eq('status', 'active').ilike('name', `%${q}%`).limit(4),
+      shops.limit(4),
       own(),
     ])
 
-    type Row = { id: number; title: string; price: number | null; price_from: boolean; product_images: { url: string; sort_order: number }[] | null }
+    type Row = { id: number; title: string; price: number | null; price_from: boolean; attributes: ProductAttributes | null; product_images: { url: string; sort_order: number }[] | null }
     return {
       products: ((works.data ?? []) as unknown as Row[]).map((p) => ({
         id: p.id,
         title: p.title,
         price: p.price,
         price_from: p.price_from,
+        price_unit: p.attributes?.price_unit,
         image: [...(p.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.url ?? null,
       })),
       companies: (companies.data ?? []) as Found['companies'],

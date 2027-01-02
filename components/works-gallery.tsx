@@ -10,6 +10,7 @@ export type Work = {
   productId: number
   price: number | null
   priceFrom: boolean
+  priceUnit?: 'm2'
 }
 
 /**

@@ -28,7 +28,7 @@ async function getHomeData() {
         .select(
           `id, company_id, category_id, slug, title, description, type, price,
            price_from, currency, status, boosted_until, views_count, created_at,
-           companies!inner (id, name, slug, district, has_phone, rating_avg, rating_count, work_type),
+           companies!inner (id, name, slug, district, logo_url, has_phone, rating_avg, rating_count, work_type),
            product_images (id, product_id, url, sort_order),
            categories (id, name, slug), attributes`,
         )

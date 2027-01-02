@@ -111,7 +111,7 @@ export type Product = {
 export type ProductCard = Product & {
   companies: Pick<
     Company,
-    'id' | 'name' | 'slug' | 'district' | 'has_phone' | 'work_type' | 'telegram' | 'instagram' | 'rating_avg' | 'rating_count'
+    'id' | 'name' | 'slug' | 'logo_url' | 'district' | 'has_phone' | 'work_type' | 'telegram' | 'instagram' | 'rating_avg' | 'rating_count'
   > | null
   product_images: ProductImage[]
   categories: Pick<Category, 'id' | 'name' | 'slug'> | null

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { CompanyLogo } from '@/components/company-logo'
 import { FavoriteButton } from '@/components/favorite-button'
 import { Stars } from '@/components/stars'
 import { useDict } from '@/components/locale-provider'
@@ -91,7 +92,7 @@ export function ProductCard({
       <div className="flex flex-col pt-3">
         {/* Цена первой: по ней сравнивают, пробегая каталог глазами */}
         <div className={`display num text-text ${large ? 'text-3xl' : 'text-[1.375rem] sm:text-2xl'}`}>
-          {priceIn(dict, product.price, product.price_from)}
+          {priceIn(dict, product.price, product.price_from, product.attributes?.price_unit)}
         </div>
         <h3 className="mt-1 leading-snug">
           <Link
@@ -104,11 +105,18 @@ export function ProductCard({
         </h3>
         {specs.length > 0 && <div className="mt-1 truncate text-[0.9375rem] text-text-muted">{specs.join(', ')}</div>}
         {company && (
-          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 text-[0.9375rem] text-text-muted">
-            <span className="truncate">{company.name}{company.district ? `, ${districtIn(dict, company.district)}` : ''}</span>
-            {/* Звёзды появляются, когда есть хоть один отзыв */}
-            {company.rating_count > 0 && <Stars value={Number(company.rating_avg)} count={company.rating_count} emptyLabel="" />}
+          <div className="mt-2.5 flex min-w-0 items-center gap-2.5 text-[0.9375rem] leading-tight text-text-muted">
+            {/* Логотип у каждой работы: мастера узнают, не открывая карточку */}
+            <CompanyLogo name={company.name} url={company.logo_url} className="size-11 rounded-xl! text-lg ring-1 ring-line" />
+            <div className="min-w-0">
+              <div className="truncate font-semibold text-text">{company.name}</div>
+              {company.district && <div className="truncate">{districtIn(dict, company.district)}</div>}
+            </div>
           </div>
+        )}
+        {/* Звёзды появляются, когда есть хоть один отзыв. Отдельной строкой: рядом с логотипом на телефоне не помещаются */}
+        {company && company.rating_count > 0 && (
+          <Stars value={Number(company.rating_avg)} count={company.rating_count} emptyLabel="" className="mt-2" />
         )}
       </div>
     </article>
